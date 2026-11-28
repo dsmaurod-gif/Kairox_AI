@@ -1,10 +1,19 @@
 """Páginas informativas de Kairox AI: Inicio, Modelo y Proyecto."""
+import base64
 import html
+from functools import lru_cache
+from pathlib import Path
 
 import streamlit as st
 
 from estilos import LOGO, icono
 from kairox.indicadores import INDICADORES
+
+@lru_cache(maxsize=1)
+def _mascota():
+    datos = (Path(__file__).parent / "assets" / "mascota.webp").read_bytes()
+    return "data:image/webp;base64," + base64.b64encode(datos).decode()
+
 
 REPO = "https://github.com/dsmaurod-gif/Kairox_AI"
 
@@ -38,8 +47,8 @@ def inicio(ir):
         b2.button(":material/play_circle: Ver el modelo", key="inicio_modelo", on_click=ir, args=("Modelo",),
                   use_container_width=True)
     with c_viz:
-        _md('<div class="kx-orb"><div class="c2"></div><div class="c1"></div>'
-            '<div class="bars"><i style="height:50px"></i><i style="height:90px"></i><i style="height:130px"></i></div>'
+        _md('<div class="kx-orb"><div class="c2"></div>'
+            f'<img class="mascota" src="{_mascota()}" alt="">'
             '<div class="tarjeta"><div class="tt">Resultado del análisis</div><div class="fila">'
             '<div class="kx-mini-anillo"><div class="kx-num">0.34<small>Puntaje de riesgo</small></div></div>'
             '<div class="pistas"><span class="kx-etq kx-viable" style="font-size:.85rem">✓ Inversión viable</span>'
