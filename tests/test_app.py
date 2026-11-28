@@ -108,6 +108,7 @@ def test_inicio_por_defecto_y_navegacion():
     html = _html(at)
     assert "Inteligencia Artificial" in html and "Transparencia" in html
     assert "y lo que no" not in html and "Resultado del análisis" not in html
+    assert "Ilustración" not in html and "kx-mini-anillo" not in html  # sin gráfica ilustrativa
     # barra superior: solo Inicio, Analizar y Modelo (sin Proyecto ni botón redundante)
     etiquetas = [b.label for b in at.button if b.key and b.key.startswith("nav_")]
     assert etiquetas == ["Inicio", "Analizar", "Modelo"]
