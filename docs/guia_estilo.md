@@ -4,8 +4,7 @@ La app reproduce el flujo y el aspecto del prototipo de diseño, sin necesidad d
 
 ## Tipografía
 
-- **Decisión del proyecto:** se usan las tipografías del sistema (`sans-serif` para texto y títulos, `monospace` para cifras) para evitar peticiones externas y asegurar una carga inmediata.
-- La especificación original prevé Plus Jakarta Sans (400–800) y JetBrains Mono para las cifras; no se cargan en esta versión.
+- **Plus Jakarta Sans** (400–800) para texto y títulos y **JetBrains Mono** para cifras y etiquetas, cargadas desde Google Fonts en `app/estilos.py`. Si la carga falla, la interfaz usa las tipografías del sistema.
 
 ## Colores
 
@@ -34,3 +33,9 @@ La app reproduce el flujo y el aspecto del prototipo de diseño, sin necesidad d
 - No se prometen exactitud ni frases del tipo «decisiones más seguras».
 - Las únicas cifras de desempeño permitidas en la interfaz son las medidas en la prueba: F1 0.205 (IC 95 %: 0.170–0.238), recall 0.388 (0.334–0.443), precisión 0.139, PR-AUC 0.135 (referencia sin capacidad predictiva: 0.067) y umbral 0.50. La meta de F1 0.80 es una aspiración no alcanzada.
 - La configuración del tema está en `.streamlit/config.toml`; el CSS adicional, en `app/app.py`.
+
+## Estructura de la interfaz (rediseño)
+
+- Cuatro páginas con barra superior: **Inicio**, **Analizar**, **Modelo** (Rendimiento, Variables, Proceso, Requisitos) y **Proyecto**.
+- Estilos e íconos en `app/estilos.py`; páginas informativas en `app/paginas.py`; flujo de análisis en `app/app.py`.
+- El puntaje se muestra siempre en escala 0–1, nunca como porcentaje ni probabilidad.
