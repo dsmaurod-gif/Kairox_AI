@@ -16,8 +16,18 @@ from kairox.indicadores import (  # noqa: E402
     CIFRAS_BALANCE, CIFRAS_ENTRADA, CIFRAS_RESULTADOS, ETIQUETAS_CIFRAS, INDICADORES,
     VARIABLES_MODELO, calcular_variables)
 from kairox.validaciones import leer_csv, validar_cifras  # noqa: E402
-from estilos import CSS, LOGO, icono  # noqa: E402
+import importlib  # noqa: E402
+
+import estilos  # noqa: E402
 import paginas  # noqa: E402
+
+# Streamlit conserva en memoria los módulos importados mientras el servidor sigue vivo:
+# al actualizar el repositorio, Streamlit Cloud vuelve a ejecutar app.py pero reutiliza
+# las versiones viejas de estilos.py y paginas.py. Se recargan en cada ejecución para que
+# los cambios de diseño se vean sin reiniciar el servidor (cuesta milisegundos).
+estilos = importlib.reload(estilos)
+paginas = importlib.reload(paginas)
+CSS, LOGO, icono = estilos.CSS, estilos.LOGO, estilos.icono
 
 st.set_page_config(page_title="Kairox AI", page_icon="📈", layout="wide")
 
