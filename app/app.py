@@ -61,10 +61,12 @@ def fmt(valor):
 # ----------------------------------------------------------------------------- estado
 ESTADO = st.session_state
 for clave, defecto in {"pagina": "Inicio", "origen": "Ninguna", "caso": None, "base": None, "analizado": False,
-                       "archivo_id": None, "mensajes_csv": []}.items():
+                       "archivo_id": None, "mensajes_csv": [], "vista": "datos"}.items():
     ESTADO.setdefault(clave, defecto)
+# Streamlit borra el estado de los campos que no se dibujan en una ejecución (por ejemplo, en la
+# vista Resultado). Reasignarlo al inicio lo conserva y las cifras no se pierden al cambiar de vista.
 for _k in CIFRAS_ENTRADA:
-    ESTADO.setdefault(f"in_{_k}", None)
+    ESTADO[f"in_{_k}"] = ESTADO.get(f"in_{_k}")
 
 
 def _poner_cifras(cifras):
@@ -78,18 +80,24 @@ def cargar_ejemplo(indice):
     fila = ejemplos.cargar_ejemplos().iloc[indice]
     cifras = ejemplos.cifras_de(fila)
     _poner_cifras(cifras)
-    ESTADO.update(origen=f"Empresa de ejemplo ({fila['tipo']})", base=dict(cifras), analizado=True,
+    ESTADO.update(origen=f"Empresa de ejemplo ({fila['tipo']})", base=dict(cifras), analizado=True, vista="resultado",
                   caso={"tipo": fila["tipo"], "riesgo_real": int(fila["riesgo_real"]),
                         "empresa": fila["empresa"], "anio": int(fila["anio"])})
 
 
 def limpiar():
     _poner_cifras({})
-    ESTADO.update(origen="Ninguna", caso=None, base=None, analizado=False, mensajes_csv=[])
+    ESTADO.update(origen="Ninguna", caso=None, base=None, analizado=False, mensajes_csv=[], vista="datos")
 
 
 def pedir_analisis():
-    ESTADO["analizado"] = True
+    ESTADO.update(analizado=True, vista="resultado")
+
+
+def ver(vista):
+    """Pasos 1 Datos / 2 Resultado. El resultado solo se abre si ya se analizó una empresa."""
+    if vista == "datos" or ESTADO["analizado"]:
+        ESTADO["vista"] = vista
 
 
 
@@ -119,58 +127,7 @@ if pagina == "Modelo":
     paginas.modelo_pagina(modelo.importancias(_pipe, _meta), _meta["umbral_decision"])
     st.stop()
 
-# ----------------------------------------------------------------------------- analizar: paso 1
-paso2 = ESTADO["analizado"]
-st.markdown(f'<div class="kx-pasos"><span class="{"" if paso2 else "on"}"><b>1</b>Datos</span>'
-            f'<span class="{"on" if paso2 else ""}"><b>2</b>Resultado</span></div>', unsafe_allow_html=True)
-st.markdown(
-    '<div class="kx-alcance"><b>Para qué sirve y para qué no.</b> Responde una sola pregunta: si la empresa '
-    'es un destino viable para el capital o presenta riesgo crítico. Requiere cifras de al menos un ejercicio '
-    'contable completo, en millones de dólares, y supone que la información es veraz (no detecta manipulación '
-    'contable). No define el monto, el momento de entrada ni el tipo de instrumento, y no reemplaza el análisis '
-    'financiero ni el criterio de quien decide.</div>', unsafe_allow_html=True)
-st.markdown('<h1 class="kx-h1" style="font-size:clamp(1.8rem,3.2vw,2.5rem);margin:1rem 0 .8rem">'
-            'Carga los datos de la empresa</h1>', unsafe_allow_html=True)
-
-tab_ej, tab_arch, tab_man = st.tabs([":material/bolt: Empresa de ejemplo", ":material/upload: Subir archivo",
-                                     ":material/edit: Ingresar manualmente"])
-
-with tab_ej:
-    st.caption("Tres casos reales del conjunto de prueba, con un clic.")
-    casos = ejemplos.cargar_ejemplos()
-    for col, (i, fila) in zip(st.columns(len(casos)), casos.iterrows()):
-        col.button(f"{fila['tipo'].capitalize()} — {fila['empresa']}, {int(fila['anio'])}",
-                   key=f"ej_{i + 1}", on_click=cargar_ejemplo, args=(i,), use_container_width=True)
-
-with tab_arch:
-    st.caption("CSV con las 16 cifras de la empresa, en millones de dólares (solo se usa la primera fila).")
-    st.download_button("Descargar plantilla CSV", data=ejemplos.contenido_plantilla(),
-                       file_name="plantilla_empresa.csv", mime="text/csv", key="descarga_plantilla")
-    archivo = st.file_uploader("Archivo CSV", type=["csv"], key="subida")
-    if archivo is not None and ESTADO["archivo_id"] != archivo.file_id:
-        cifras_csv, mensajes = leer_csv(archivo)
-        _poner_cifras(cifras_csv)
-        ESTADO.update(origen=f"Archivo ({archivo.name})", base=None, caso=None, analizado=False,
-                      archivo_id=archivo.file_id, mensajes_csv=mensajes)
-    for m in ESTADO["mensajes_csv"]:
-        st.markdown(f'<div class="kx-aviso">{esc(m)}</div>', unsafe_allow_html=True)
-
-with tab_man:
-    st.caption("Cifras del balance y de resultados, en millones de dólares. Un campo vacío es un dato faltante.")
-    for col_s, (titulo, claves) in zip(st.columns(2), (("Balance general", CIFRAS_BALANCE),
-                                                       ("Estado de resultados", CIFRAS_RESULTADOS))):
-        with col_s:
-            with st.container(border=True):
-                st.markdown(f"**{titulo}**")
-                cols3 = st.columns(3)
-                for n, clave in enumerate(claves):
-                    with cols3[n % 3]:
-                        etiqueta = ETIQUETAS_CIFRAS[clave]
-                        if clave == "ingresos_totales":
-                            etiqueta += " (equivale a ventas netas)"
-                        st.number_input(etiqueta, value=None, format="%.4f", key=f"in_{clave}")
-    st.button("Limpiar cifras", key="limpiar", on_click=limpiar)
-
+# ----------------------------------------------------------------------------- analizar
 # Cifras activas = campos manuales (fuente única de verdad)
 cifras = {k: ESTADO.get(f"in_{k}") for k in CIFRAS_ENTRADA}
 editado = ESTADO["base"] is not None and any(cifras[k] != ESTADO["base"][k] for k in CIFRAS_ENTRADA)
@@ -178,31 +135,97 @@ variables = calcular_variables(cifras)
 validacion = validar_cifras(cifras)
 cargadas = sum(1 for k in CIFRAS_ENTRADA if cifras[k] is not None)
 
-tarjetas = "".join(
-    f'<div class="kx-ind"><div class="a"><em>{esc(INDICADORES[v][0])}</em>'
-    f'<b class="kx-num">{fmt(variables.iloc[0][v])}</b></div><small>{esc(INDICADORES[v][1])}</small></div>'
-    for v in VARIABLES_MODELO)
-st.markdown(
-    f'<div class="kx-panel"><div class="kx-cab-panel"><h3>Indicadores calculados</h3>'
-    f'<span class="kx-nota">{cargadas} de {len(CIFRAS_ENTRADA)} cifras cargadas · origen: <b>{esc(ESTADO["origen"])}</b>'
-    f'{" (modificadas)" if editado else ""}</span></div><div class="kx-grid">{tarjetas}</div>'
-    '<p class="kx-nota" style="margin:.8rem 0 0">Un indicador sin dato (—) se reemplaza con la mediana del '
-    'entrenamiento. Los valores extremos se recortan a los percentiles 1 % y 99 % observados al entrenar. '
-    'Si es el primer año, el crecimiento de ingresos queda sin dato.</p></div>', unsafe_allow_html=True)
+hay_resultado = ESTADO["analizado"] and not validacion["bloqueos"]
+if not hay_resultado:
+    ESTADO["vista"] = "datos"
+vista = ESTADO["vista"]
 
-for b in validacion["bloqueos"]:
-    st.markdown(f'<div class="kx-bloqueo">{esc(b)}</div>', unsafe_allow_html=True)
-for a in validacion["avisos"]:
-    st.markdown(f'<div class="kx-aviso">{esc(a)}</div>', unsafe_allow_html=True)
+st.markdown('<span class="kx-pagina-analizar"></span>', unsafe_allow_html=True)
+# Pasos: 1 Datos siempre disponible; 2 Resultado solo después de analizar una empresa
+with st.container(key="pasos"):
+    p1, p2, _ = st.columns([1, 1.2, 4])
+    p1.button("1 · Datos", key=f"paso_{'on' if vista == 'datos' else 'off'}_datos", on_click=ver,
+              args=("datos",), use_container_width=True)
+    p2.button("2 · Resultado", key=f"paso_{'on' if vista == 'resultado' else 'off'}_resultado", on_click=ver,
+              args=("resultado",), disabled=not hay_resultado, use_container_width=True,
+              help=None if hay_resultado else "Disponible después de analizar una empresa.")
 
-b1, b2 = st.columns([1, 3], vertical_alignment="center")
-b1.button("Analizar empresa →", key="analizar", type="primary", on_click=pedir_analisis,
-          disabled=bool(validacion["bloqueos"]), use_container_width=True)
-b2.markdown('<span class="kx-nota">La clasificación aplica el umbral de 0.50.</span>', unsafe_allow_html=True)
+# ----------------------------------------------------------------------------- paso 1: datos
+if vista == "datos":
+    st.markdown('<h1 class="kx-h1 kx-h1-analizar">Carga los datos de la empresa</h1>', unsafe_allow_html=True)
 
-# ----------------------------------------------------------------------------- paso 2
-if ESTADO["analizado"] and not validacion["bloqueos"]:
-    st.markdown('<h2 class="kx-h2">Resultado del análisis</h2>', unsafe_allow_html=True)
+    tab_ej, tab_arch, tab_man = st.tabs([":material/bolt: Empresa de ejemplo", ":material/upload: Subir archivo",
+                                         ":material/edit: Ingresar manualmente"])
+
+    with tab_ej:
+        st.caption("Tres casos reales del conjunto de prueba, con un clic.")
+        casos = ejemplos.cargar_ejemplos()
+        for col, (i, fila) in zip(st.columns(len(casos), gap="medium"), casos.iterrows()):
+            col.button(f"{fila['tipo'].capitalize()} — {fila['empresa']}, {int(fila['anio'])}",
+                       key=f"ej_{i + 1}", on_click=cargar_ejemplo, args=(i,), use_container_width=True)
+
+    with tab_arch:
+        st.caption("CSV con las 16 cifras de la empresa, en millones de dólares (solo se usa la primera fila).")
+        st.download_button("Descargar plantilla CSV", data=ejemplos.contenido_plantilla(),
+                           file_name="plantilla_empresa.csv", mime="text/csv", key="descarga_plantilla")
+        archivo = st.file_uploader("Archivo CSV", type=["csv"], key="subida")
+        if archivo is not None and ESTADO["archivo_id"] != archivo.file_id:
+            cifras_csv, mensajes = leer_csv(archivo)
+            _poner_cifras(cifras_csv)
+            ESTADO.update(origen=f"Archivo ({archivo.name})", base=None, caso=None, analizado=False,
+                          archivo_id=archivo.file_id, mensajes_csv=mensajes)
+        for m in ESTADO["mensajes_csv"]:
+            st.markdown(f'<div class="kx-aviso">{esc(m)}</div>', unsafe_allow_html=True)
+
+    with tab_man:
+        st.caption("Cifras del balance y de resultados, en millones de dólares. Un campo vacío es un dato faltante.")
+        for col_s, (titulo, claves) in zip(st.columns(2, gap="large"), (("Balance general", CIFRAS_BALANCE),
+                                                           ("Estado de resultados", CIFRAS_RESULTADOS))):
+            with col_s:
+                with st.container(border=True):
+                    st.markdown(f"**{titulo}**")
+                    cols3 = st.columns(3, gap="medium")
+                    for n, clave in enumerate(claves):
+                        with cols3[n % 3]:
+                            etiqueta = ETIQUETAS_CIFRAS[clave]
+                            if clave == "ingresos_totales":
+                                etiqueta += " (equivale a ventas netas)"
+                            st.number_input(etiqueta, value=None, format="%.4f", key=f"in_{clave}")
+        st.button("Limpiar cifras", key="limpiar", on_click=limpiar)
+
+    tarjetas = "".join(
+        f'<div class="kx-ind"><div class="a"><em>{esc(INDICADORES[v][0])}</em>'
+        f'<b class="kx-num">{fmt(variables.iloc[0][v])}</b></div><small>{esc(INDICADORES[v][1])}</small></div>'
+        for v in VARIABLES_MODELO)
+    st.markdown(
+        f'<div class="kx-panel"><div class="kx-cab-panel"><h3>Indicadores calculados</h3>'
+        f'<span class="kx-nota">{cargadas} de {len(CIFRAS_ENTRADA)} cifras cargadas · origen: <b>{esc(ESTADO["origen"])}</b>'
+        f'{" (modificadas)" if editado else ""}</span></div><div class="kx-grid">{tarjetas}</div>'
+        '<p class="kx-nota" style="margin:.8rem 0 0">Un indicador sin dato (—) se reemplaza con la mediana del '
+        'entrenamiento. Los valores extremos se recortan a los percentiles 1 % y 99 % observados al entrenar. '
+        'Si es el primer año, el crecimiento de ingresos queda sin dato.</p></div>', unsafe_allow_html=True)
+
+    for b in validacion["bloqueos"]:
+        st.markdown(f'<div class="kx-bloqueo">{esc(b)}</div>', unsafe_allow_html=True)
+    for a in validacion["avisos"]:
+        st.markdown(f'<div class="kx-aviso">{esc(a)}</div>', unsafe_allow_html=True)
+
+    b1, b2 = st.columns([1, 3], gap="medium", vertical_alignment="center")
+    b1.button("Analizar empresa →", key="analizar", type="primary", on_click=pedir_analisis,
+              disabled=bool(validacion["bloqueos"]), use_container_width=True)
+    b2.markdown('<span class="kx-nota">La clasificación aplica el umbral de 0.50.</span>', unsafe_allow_html=True)
+
+    with st.expander("Glosario de los 17 indicadores"):
+        filas = "".join(
+            f'<div class="kx-fila"><span><b>{esc(INDICADORES[v][0])}</b><br>'
+            f'<span class="kx-mono kx-nota">{esc(INDICADORES[v][1])}</span></span>'
+            f'<span style="flex:1;min-width:240px">{esc(INDICADORES[v][2])}</span></div>' for v in VARIABLES_MODELO)
+        st.markdown(filas, unsafe_allow_html=True)
+
+# ----------------------------------------------------------------------------- paso 2: resultado
+if vista == "resultado":
+    st.markdown(f'<p class="kx-nota kx-origen">Empresa analizada · origen: <b>{esc(ESTADO["origen"])}</b>'
+                f'{" (cifras modificadas)" if editado else ""}</p>', unsafe_allow_html=True)
     pipeline, metadatos, parametros = modelo_cargado()
     t0 = time.perf_counter()
     expl = explicar(variables, pipeline, metadatos, parametros)  # incluye el puntaje de la empresa
@@ -219,7 +242,7 @@ if ESTADO["analizado"] and not validacion["bloqueos"]:
              "inversión sea segura.")
     ancho = min(max(puntaje, 0), 1) * 100
 
-    col_a, col_b = st.columns(2)
+    col_a, col_b = st.columns(2, gap="large")
     with col_a:
         st.markdown(
             f'<div class="kx-card"><div class="kx-res">'
@@ -253,7 +276,7 @@ if ESTADO["analizado"] and not validacion["bloqueos"]:
                     'La importancia no dice si un valor sube o baja el riesgo ni prueba causalidad.</p></div>',
                     unsafe_allow_html=True)
 
-    col_c, col_d = st.columns(2)
+    col_c, col_d = st.columns(2, gap="large")
     with col_c:
         filas = ""
         for e in expl["efectos"]:
@@ -283,17 +306,9 @@ if ESTADO["analizado"] and not validacion["bloqueos"]:
             '</ul></div>', unsafe_allow_html=True)
     st.markdown(f'<p class="kx-nota">Tiempo de cálculo de la última predicción: '
                 f'<b class="kx-num">{tiempo:.3f} s</b></p>', unsafe_allow_html=True)
-    f1, f2, _ = st.columns([1.2, 1.2, 4])
-    f1.button("Cambiar los datos", key="cambiar_datos", on_click=limpiar, use_container_width=True)
+    f1, f2, _ = st.columns([1.2, 1.2, 4], gap="medium")
+    f1.button("← Volver a los datos", key="cambiar_datos", on_click=ver, args=("datos",), use_container_width=True)
     f2.button("Ver métricas del modelo", key="ver_metricas", type="primary", on_click=ir, args=("Modelo",),
               use_container_width=True)
-
-# ----------------------------------------------------------------------------- glosario
-with st.expander("Glosario de los 17 indicadores"):
-    filas = "".join(
-        f'<div class="kx-fila"><span><b>{esc(INDICADORES[v][0])}</b><br>'
-        f'<span class="kx-mono kx-nota">{esc(INDICADORES[v][1])}</span></span>'
-        f'<span style="flex:1;min-width:240px">{esc(INDICADORES[v][2])}</span></div>' for v in VARIABLES_MODELO)
-    st.markdown(filas, unsafe_allow_html=True)
 
 paginas.pie()

@@ -25,7 +25,9 @@ def _html(at):
 def test_carga_sin_excepciones_y_sin_resultado():
     at = _app()
     html = _html(at)
-    assert "Kairox AI" in html and "Para qué sirve y para qué no" in html
+    assert "Kairox AI" in html and "Carga los datos de la empresa" in html
+    assert "Para qué sirve y para qué no" not in html
+    assert at.button(key="paso_off_resultado").disabled  # sin análisis no hay resultado
     assert "Puntaje de riesgo" not in html  # aún no se analizó
     assert at.button(key="analizar").disabled  # sin activo_total hay bloqueos
     assert "El activo total debe ser mayor que cero" in html
@@ -54,10 +56,12 @@ def test_ejemplos_un_clic(caso, etiqueta, ocurrio):
 def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
     at = _app()
     at.button(key="ej_1").click().run()
-    assert at.number_input(key="in_activo_total").value == pytest.approx(18047.101)
     assert "Lo que ocurrió" in _html(at)
+    at.button(key="paso_off_datos").click().run()
+    assert at.number_input(key="in_activo_total").value == pytest.approx(18047.101)
     at.number_input(key="in_activo_total").set_value(18000.0).run()
-    assert not at.exception
+    assert not at.exception and "modificadas" in _html(at)
+    at.button(key="paso_off_resultado").click().run()
     html = _html(at)
     assert "Lo que ocurrió: la empresa" not in html and "modificadas" in html
     assert "Puntaje de riesgo" in html  # el resultado se recalcula
@@ -66,6 +70,7 @@ def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
 def test_bloqueo_desactiva_el_boton():
     at = _app()
     at.button(key="ej_1").click().run()
+    at.button(key="paso_off_datos").click().run()
     assert not at.button(key="analizar").disabled
     at.number_input(key="in_activo_total").set_value(0.0).run()
     assert at.button(key="analizar").disabled
@@ -82,6 +87,20 @@ def test_manual_analizar():
     assert not at.exception and "Puntaje de riesgo" in _html(at)
 
 
+def test_pasos_datos_y_resultado():
+    """1 Datos muestra la carga de cifras; 2 Resultado, el análisis; las cifras se conservan al alternar."""
+    at = _app()
+    at.button(key="ej_2").click().run()
+    assert "Puntaje de riesgo" in _html(at) and "Carga los datos de la empresa" not in _html(at)
+    at.button(key="paso_off_datos").click().run()
+    assert "Carga los datos de la empresa" in _html(at) and "Puntaje de riesgo" not in _html(at)
+    assert at.number_input(key="in_activo_total").value is not None
+    at.button(key="paso_off_resultado").click().run()
+    assert not at.exception and "Puntaje de riesgo" in _html(at)
+    at.button(key="cambiar_datos").click().run()
+    assert "Carga los datos de la empresa" in _html(at)
+
+
 def test_inicio_por_defecto_y_navegacion():
     at = AppTest.from_file(RUTA_APP, default_timeout=60)
     at.run()
@@ -94,7 +113,7 @@ def test_inicio_por_defecto_y_navegacion():
     assert etiquetas == ["Inicio", "Analizar", "Modelo"]
     assert "kx-pie-franja" in html
     at.button(key="inicio_analizar").click().run()
-    assert not at.exception and "Para qué sirve y para qué no" in _html(at)
+    assert not at.exception and "Carga los datos de la empresa" in _html(at)
 
 
 def test_pagina_modelo():
