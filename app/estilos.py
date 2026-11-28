@@ -170,8 +170,8 @@ p{line-height:1.6;}
 .kx-flujo .flecha{align-self:center;color:var(--prim);font-size:1.4rem;font-weight:700;}
 .kx-flujo .num{display:inline-block;background:var(--suave);color:var(--prim);border-radius:8px;padding:.05rem .5rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;}
 .kx-flujo h4{margin:.3rem 0 .25rem;}
-.kx-titulo-lineas{display:flex;align-items:center;gap:1.2rem;justify-content:center;margin:2.2rem 0 .8rem;}
-.kx-titulo-lineas h2{margin:0;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:800;letter-spacing:-.03em;}
+.kx-titulo-lineas{display:flex;align-items:center;gap:1.4rem;justify-content:center;margin:2.8rem 0 1rem;}
+.kx-titulo-lineas h2{margin:0;padding:0;font-size:clamp(1.9rem,3.4vw,2.6rem);font-weight:800;letter-spacing:-.035em;line-height:1.15;color:var(--tinta);}
 .kx-titulo-lineas i{flex:0 1 160px;height:2px;background:linear-gradient(90deg,transparent,var(--medio));}
 .kx-titulo-lineas i:last-child{background:linear-gradient(270deg,transparent,var(--medio));}
 .kx-cifra{display:flex;gap:.9rem;align-items:center;}
@@ -181,14 +181,28 @@ p{line-height:1.6;}
 .kx-t-ok{background:#EEF9F2!important;border-color:#CDEBD6!important;}
 .kx-t-av{background:#FFF7EA!important;border-color:#F5D9A8!important;}
 .kx-t-ok .kx-icono{background:#DDF5E4;color:#17612F;}.kx-t-av .kx-icono{background:#FFF0D9;color:#8A5A0B;}
-.st-key-nav_cta button{background:var(--prim)!important;color:#fff!important;border:none!important;border-radius:14px!important;border-bottom:none!important;font-weight:700!important;box-shadow:0 10px 22px -12px rgba(89,53,197,.8)!important;}
-.st-key-nav_cta button:hover{background:var(--prim-h)!important;}
-.st-key-nav_cta button p{color:#fff!important;}
 @media (max-width:860px){.kx-hero{grid-template-columns:1fr!important;}.kx-flujo{flex-direction:column;}.kx-flujo .flecha{display:none;}.kx-orb{height:auto}.kx-orb .mascota{position:static;display:block;margin:0 auto -40px;height:240px}.kx-orb .tarjeta{position:relative;top:0!important;width:100%}.kx-orb .ilus{position:static;display:block;margin-top:.5rem}}
-@media (max-width:640px){.st-key-nav_cta{display:none;}}
 
-/* pie */
-.kx-pie{text-align:center;color:var(--tenue);font-size:.8rem;margin-top:2.2rem;padding:1rem 0 .4rem;border-top:1px solid var(--b1);}
+/* pie: franja morada de cierre */
+.kx-pie{margin:3rem 0 0;border-radius:26px;overflow:hidden;color:#fff;box-shadow:0 30px 60px -34px rgba(71,41,154,.75);}
+.kx-pie-franja{position:relative;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2rem;align-items:start;padding:2.2rem 2.6rem;
+  background:radial-gradient(520px 260px at 92% 10%,rgba(203,185,250,.35),transparent 65%),linear-gradient(120deg,#46289F 0%,#5935C5 55%,#7A5AE0 100%);}
+.kx-pie .marca{display:flex;gap:1rem;align-items:center;}
+.kx-pie .marca b{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;}
+.kx-pie .marca p{margin:.25rem 0 0;color:#E4DAFD;font-size:.9rem;line-height:1.5;max-width:20rem;}
+.kx-pie-icono{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;flex:none;}
+.kx-pie-icono .kx-logo{height:32px;gap:4px;}
+.kx-pie-icono .kx-logo i{width:9px;background:#fff!important;}
+.kx-pie-icono .kx-logo i:nth-child(1){height:13px;opacity:.6;}.kx-pie-icono .kx-logo i:nth-child(2){height:22px;opacity:.8;}.kx-pie-icono .kx-logo i:nth-child(3){height:32px;}
+.kx-pie .col{position:relative;z-index:1;}
+.kx-pie .col h5{margin:0 0 .6rem;padding:0;color:#fff;font-size:.95rem;font-weight:700;letter-spacing:0;}
+.kx-pie .col span{display:block;color:#E4DAFD;font-size:.86rem;line-height:1.45;margin:.3rem 0;}
+.kx-pie-deco{position:absolute;right:1.6rem;bottom:0;display:flex;align-items:flex-end;gap:10px;opacity:.13;pointer-events:none;}
+.kx-pie-deco i{display:block;width:30px;border-radius:10px 10px 0 0;background:#fff;}
+.kx-pie-deco i:nth-child(1){height:44px}.kx-pie-deco i:nth-child(2){height:72px}.kx-pie-deco i:nth-child(3){height:104px}
+.kx-pie-base{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding:.8rem 2.6rem;background:#2E1A73;color:#CFC2F5;font-size:.8rem;}
+@media (max-width:860px){.kx-pie-franja{grid-template-columns:1fr 1fr;padding:1.8rem 1.4rem;}.kx-pie .marca{grid-column:1/-1;}.kx-pie-base{padding:.8rem 1.4rem;}}
+@media (max-width:520px){.kx-pie-franja{grid-template-columns:1fr;}}
 
 /* controles de Streamlit */
 .stButton>button,.stDownloadButton>button{min-height:44px;border-radius:14px;font-weight:700;border:1.5px solid var(--b2);color:var(--tinta);background:#fff;}
@@ -242,4 +256,5 @@ def icono(nombre):
     return f'<span class="kx-icono"><svg viewBox="0 0 24 24">{_TRAZOS[nombre]}</svg></span>'
 
 
-LOGO = '<div class="kx-marca-logo"><div class="kx-logo"><i></i><i></i><i></i></div><span>Kairox AI</span></div>'
+LOGO_ICONO = '<div class="kx-logo"><i></i><i></i><i></i></div>'
+LOGO = f'<div class="kx-marca-logo">{LOGO_ICONO}<span>Kairox AI</span></div>'

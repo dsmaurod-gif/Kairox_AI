@@ -1,4 +1,4 @@
-"""Kairox AI — app web (Streamlit). Páginas: Inicio, Analizar empresa (1 Datos -> 2 Resultado), Modelo, Proyecto."""
+"""Kairox AI — app web (Streamlit). Páginas: Inicio, Analizar empresa (1 Datos -> 2 Resultado) y Modelo."""
 import html
 import sys
 import time
@@ -99,18 +99,16 @@ def ir(pagina):
 
 
 # ----------------------------------------------------------------------------- navegación
-PAGINAS = ("Inicio", "Analizar", "Modelo", "Proyecto")
-ETIQUETAS_NAV = {"Inicio": "Inicio", "Analizar": "Analizar", "Modelo": "Modelo", "Proyecto": "Proyecto"}
+PAGINAS = ("Inicio", "Analizar", "Modelo")
 if ESTADO["pagina"] not in PAGINAS:
     ESTADO["pagina"] = "Inicio"
 
 with st.container(key="nav"):
-    columnas = st.columns([2.4, 1, 1, 1, 1, 1.6], vertical_alignment="center")
+    columnas = st.columns([4, 1, 1, 1], vertical_alignment="center")
     columnas[0].markdown(LOGO, unsafe_allow_html=True)
-    for col, p in zip(columnas[1:5], PAGINAS):
+    for col, p in zip(columnas[1:], PAGINAS):
         estado_nav = "on" if ESTADO["pagina"] == p else "off"
-        col.button(ETIQUETAS_NAV[p], key=f"nav_{estado_nav}_{p}", on_click=ir, args=(p,), use_container_width=True)
-    columnas[5].button("Evaluar empresa →", key="nav_cta", on_click=ir, args=("Analizar",), use_container_width=True)
+        col.button(p, key=f"nav_{estado_nav}_{p}", on_click=ir, args=(p,), use_container_width=True)
 
 pagina = ESTADO["pagina"]
 if pagina == "Inicio":
@@ -119,9 +117,6 @@ if pagina == "Inicio":
 if pagina == "Modelo":
     _pipe, _meta, _ = modelo_cargado()
     paginas.modelo_pagina(modelo.importancias(_pipe, _meta), _meta["umbral_decision"])
-    st.stop()
-if pagina == "Proyecto":
-    paginas.proyecto()
     st.stop()
 
 # ----------------------------------------------------------------------------- analizar: paso 1

@@ -1,4 +1,4 @@
-"""Páginas informativas de Kairox AI: Inicio, Modelo y Proyecto."""
+"""Páginas informativas de Kairox AI: Inicio y Modelo."""
 import base64
 import html
 from functools import lru_cache
@@ -6,16 +6,13 @@ from pathlib import Path
 
 import streamlit as st
 
-from estilos import LOGO, icono
+from estilos import LOGO_ICONO, icono
 from kairox.indicadores import INDICADORES
 
 @lru_cache(maxsize=1)
 def _mascota():
     datos = (Path(__file__).parent / "assets" / "mascota.webp").read_bytes()
     return "data:image/webp;base64," + base64.b64encode(datos).decode()
-
-
-REPO = "https://github.com/dsmaurod-gif/Kairox_AI"
 
 
 def _md(texto):
@@ -28,8 +25,21 @@ def _cabecera(sobre, titulo, texto=""):
 
 
 def pie():
-    _md('<div class="kx-pie">Kairox AI · Proyecto académico UPAO, Inteligencia Artificial: Principios y Técnicas, 2026-20 · '
-        'Herramienta de apoyo; no constituye asesoría financiera.</div>')
+    """Cierre de cada página: franja morada con el ícono del modelo, su resumen y el aviso de uso."""
+    def col(titulo, items):
+        return f'<div class="col"><h5>{titulo}</h5>' + "".join(f"<span>{i}</span>" for i in items) + "</div>"
+
+    _md('<div class="kx-pie" role="contentinfo"><div class="kx-pie-franja">'
+        f'<div class="marca"><div class="kx-pie-icono">{LOGO_ICONO}</div><div><b>Kairox AI</b>'
+        '<p>Predicción de apoyo para evaluar la viabilidad de inversión en una empresa.</p></div></div>'
+        + col("El modelo", ["Random Forest", "17 indicadores financieros", "78,682 observaciones anuales"])
+        + col("Resultado", ["Inversión viable o riesgo crítico", "Puntaje frente al umbral 0.50",
+                            "Variables que más influyen"])
+        + col("Uso responsable", ["Apoyo, no veredicto", "El puntaje no es una probabilidad",
+                                  "Se contrasta con el criterio profesional"])
+        + '<div class="kx-pie-deco" aria-hidden="true"><i></i><i></i><i></i></div></div>'
+        '<div class="kx-pie-base"><span>© 2026 Kairox AI</span>'
+        '<span>Herramienta de apoyo; no constituye asesoría financiera.</span></div></div>')
 
 
 # ----------------------------------------------------------------------------- inicio
@@ -49,7 +59,7 @@ def inicio(ir):
     with c_viz:
         _md('<div class="kx-orb"><div class="c2"></div>'
             f'<img class="mascota" src="{_mascota()}" alt="">'
-            '<div class="tarjeta"><div class="tt">Resultado del análisis</div><div class="fila">'
+            '<div class="tarjeta"><div class="fila">'
             '<div class="kx-mini-anillo"><div class="kx-num">0.34<small>Puntaje de riesgo</small></div></div>'
             '<div class="pistas"><span class="kx-etq kx-viable" style="font-size:.85rem">✓ Inversión viable</span>'
             '<span>Deuda de largo plazo / activos</span><div class="kx-pista"><i style="width:80%"></i></div>'
@@ -84,9 +94,7 @@ def inicio(ir):
     def nota(ic, t, d, clase=""):
         return f'<div class="kx-card kx-nota-card {clase}">{icono(ic)}<div><h4>{t}</h4><p class="t">{d}</p></div></div>'
 
-    _md('<p class="kx-sobre" style="margin-top:2rem">Transparencia</p>'
-        '<h2 class="kx-h2" style="margin-top:0">Lo que el modelo <em style="font-style:normal;color:var(--prim)">hace bien</em> y lo que no</h2>'
-        '<div class="kx-cifras">'
+    _md('<div class="kx-titulo-lineas"><i></i><h2>Transparencia</h2><i></i></div><div class="kx-cifras">'
         + cifra("capas", "17", "indicadores financieros") + cifra("usuarios", "8,971", "empresas, de 1999 a 2018")
         + cifra("objetivo", "0.388", "de recall: detecta 4 de cada 10 casos de riesgo")
         + cifra("tendencia", "0.205", "de F1, lejos de la aspiración de 0.80") + '</div><div class="kx-trio">'
@@ -219,58 +227,4 @@ def modelo_pagina(imp, umbral):
         _md('<div class="kx-card"><h3>Verificación de requisitos</h3><p class="kx-sub">Estado según la Tabla 14 del informe, '
             'con la columna final adaptada a esta aplicación.</p><div class="kx-scroll"><table class="kx-tabla"><tr><th>Req.</th>'
             f'<th>Requisito</th><th>Estado</th><th>En la aplicación</th></tr>{filas}</table></div></div>')
-    pie()
-
-
-# ----------------------------------------------------------------------------- proyecto
-def proyecto():
-    _cabecera("Despliegue", "Proyecto, código y ejecución",
-              "Lo necesario para revisar, repetir y poner a funcionar el sistema.")
-
-    def tabla(filas):
-        return ('<table class="kx-tabla sin-codigo">'
-                + "".join(f"<tr><td>{k}</td><td>{v}</td></tr>" for k, v in filas) + "</table>")
-
-    def lista(items):
-        return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
-
-    def bloque(titulo, filas, lateral_t, lateral):
-        _md(f'<div class="kx-dos"><div class="kx-card"><h3>{titulo}</h3>{tabla(filas)}</div>'
-            f'<div class="kx-leer" style="margin:.5rem 0"><h3>{lateral_t}</h3>{lista(lateral)}</div></div>')
-
-    enlace = f'<a href="{REPO}" target="_blank" rel="noopener">{REPO.split("//")[1]}</a>'
-    t1, t2, t3 = st.tabs(["Documentación", "Código", "Ejecución y pruebas"])
-    with t1:
-        bloque("Documentación del proyecto", [
-            ("Problema", "Clasificación binaria supervisada: 0 inversión viable, 1 riesgo crítico."),
-            ("Datos", "American Companies Bankruptcy Prediction Dataset (Kaggle; Lombardo et al., 2022): "
-                      "78,682 observaciones de 8,971 empresas."),
-            ("Requisitos", "11 funcionales y 6 no funcionales, verificados en la pestaña Requisitos del modelo."),
-            ("Resultados", "F1 0.205 y recall 0.388 en la prueba; la aspiración de 0.80 no se alcanza."),
-            ("Repositorio", enlace)], "Qué incluye", [
-            "Descripción del dominio y su alcance.", "Requisitos y su verificación.",
-            "Limitaciones: puntaje no calibrado y causas del F1 bajo con respaldo desigual.",
-            "Referencias en APA 7."])
-    with t2:
-        bloque("Código del sistema", [
-            ("Cuaderno", f'<a href="{REPO}/tree/main/notebooks" target="_blank" rel="noopener">notebooks/</a> '
-                         "(Google Colab, celdas numeradas)."),
-            ("Preprocesamiento", "Imputación por mediana, winsorización 1 %–99 % y RobustScaler."),
-            ("Partición", "StratifiedGroupKFold por empresa, 5 grupos, semilla 42: 80 % entrenamiento y 20 % prueba."),
-            ("Modelado", "Regresión logística, Random Forest y HistGradientBoosting; SMOTE dentro de cada pliegue."),
-            ("Evaluación", "Matriz de confusión, curva precisión-recall, importancia de variables y tiempo de clasificación.")],
-            "Reglas del código", ["Todo experimento usa el mismo pipeline y la validación agrupada por empresa.",
-                                  "Nada se ajusta con el conjunto de prueba.",
-                                  "Para cargar el modelo hay que definir antes la clase Winsorizador."])
-    with t3:
-        bloque("Ejecución y pruebas", [
-            ("Aplicación", "<code>streamlit run app/app.py</code> con las versiones de <code>requirements.txt</code> "
-                           "(scikit-learn 1.6.1 exacta)."),
-            ("Pruebas", "<code>pytest -q</code>: integridad del modelo, validaciones, rendimiento y app."),
-            ("Rendimiento", "Clasificar una empresa: mediana 0.068 s y máximo 0.083 s (límite: 5 s)."),
-            ("Reproducibilidad", "Semilla 42. Respaldo parcial: no se repitió el entrenamiento completo."),
-            ("Entorno", "Google Colab gratuito (2 CPU); el entrenamiento final toma aproximadamente 1.5 minutos.")],
-            "Pruebas pendientes", ["Repetir el entrenamiento completo para confirmar la reproducibilidad.",
-                                   "Probar la interfaz con usuarios sin formación técnica (RNF06).",
-                                   "Probar la aplicación con datos fuera de las condiciones del modelo."])
     pie()

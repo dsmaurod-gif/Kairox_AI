@@ -87,13 +87,21 @@ def test_inicio_por_defecto_y_navegacion():
     at.run()
     assert not at.exception
     html = _html(at)
-    assert "Inteligencia Artificial" in html and "Transparencia" in html and "y lo que no" in html
+    assert "Inteligencia Artificial" in html and "Transparencia" in html
+    assert "y lo que no" not in html and "Resultado del análisis" not in html
+    # barra superior: solo Inicio, Analizar y Modelo (sin Proyecto ni botón redundante)
+    etiquetas = [b.label for b in at.button if b.key and b.key.startswith("nav_")]
+    assert etiquetas == ["Inicio", "Analizar", "Modelo"]
+    assert "kx-pie-franja" in html
     at.button(key="inicio_analizar").click().run()
     assert not at.exception and "Para qué sirve y para qué no" in _html(at)
 
 
-@pytest.mark.parametrize("pagina,texto", [("Modelo", "Matriz de confusión"), ("Proyecto", "Documentación del proyecto")])
-def test_paginas_informativas(pagina, texto):
-    at = _app(pagina)
-    assert texto in _html(at)
-    assert "0.205" in _html(at) or pagina == "Proyecto"
+def test_pagina_modelo():
+    at = _app("Modelo")
+    assert "Matriz de confusión" in _html(at) and "0.205" in _html(at)
+
+
+def test_pagina_proyecto_retirada():
+    at = _app("Proyecto")  # un estado antiguo vuelve a Inicio
+    assert "Documentación del proyecto" not in _html(at) and "Inteligencia Artificial" in _html(at)
