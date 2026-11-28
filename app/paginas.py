@@ -52,15 +52,7 @@ def inicio(ir):
         b2.button(":material/play_circle: Ver el modelo", key="inicio_modelo", on_click=ir, args=("Modelo",),
                   use_container_width=True)
     with c_viz:
-        _md('<div class="kx-orb"><div class="c2"></div>'
-            f'<img class="mascota" src="{_mascota()}" alt="">'
-            '<div class="tarjeta"><div class="fila">'
-            '<div class="kx-mini-anillo"><div class="kx-num">0.34<small>Puntaje de riesgo</small></div></div>'
-            '<div class="pistas"><span class="kx-etq kx-viable" style="font-size:.85rem">✓ Inversión viable</span>'
-            '<span>Deuda de largo plazo / activos</span><div class="kx-pista"><i style="width:80%"></i></div>'
-            '<span>Tamaño de la empresa</span><div class="kx-pista"><i style="width:60%"></i></div>'
-            '<span>Valor de mercado / pasivos</span><div class="kx-pista"><i style="width:45%"></i></div></div></div></div>'
-            '<span class="ilus">Ilustración: no es un resultado real.</span></div>')
+        _md(f'<div class="kx-orb"><img class="mascota" src="{_mascota()}" alt=""></div>')
 
     def feat(ic, t, d):
         return f'<div class="kx-card kx-feat">{icono(ic)}<div><b>{t}</b><span>{d}</span></div></div>'
