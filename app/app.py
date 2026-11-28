@@ -95,11 +95,12 @@ if ESTADO["pagina"] not in PAGINAS:
     ESTADO["pagina"] = "Inicio"
 
 with st.container(key="nav"):
-    columnas = st.columns([2.2, 1, 1.5, 1, 1], vertical_alignment="center")
+    columnas = st.columns([2.4, 1, 1, 1, 1, 1.6], vertical_alignment="center")
     columnas[0].markdown(LOGO, unsafe_allow_html=True)
-    for col, p in zip(columnas[1:], PAGINAS):
+    for col, p in zip(columnas[1:5], PAGINAS):
         estado_nav = "on" if ESTADO["pagina"] == p else "off"
         col.button(ETIQUETAS_NAV[p], key=f"nav_{estado_nav}_{p}", on_click=ir, args=(p,), use_container_width=True)
+    columnas[5].button("Evaluar empresa →", key="nav_cta", on_click=ir, args=("Analizar",), use_container_width=True)
 
 pagina = ESTADO["pagina"]
 if pagina == "Inicio":
@@ -123,16 +124,14 @@ st.markdown(
     'contable completo, en millones de dólares, y supone que la información es veraz (no detecta manipulación '
     'contable). No define el monto, el momento de entrada ni el tipo de instrumento, y no reemplaza el análisis '
     'financiero ni el criterio de quien decide.</div>', unsafe_allow_html=True)
-st.markdown('<h1 class="kx-h1" style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin:1.2rem 0 .2rem">'
-            'Carga los datos de la empresa</h1><p class="kx-lead">Elige la forma que te resulte más rápida. '
-            'El sistema calcula los 17 indicadores a partir de las cifras del balance y del estado de resultados.</p>',
-            unsafe_allow_html=True)
+st.markdown('<h1 class="kx-h1" style="font-size:clamp(1.8rem,3.2vw,2.5rem);margin:1rem 0 .8rem">'
+            'Carga los datos de la empresa</h1>', unsafe_allow_html=True)
 
 tab_ej, tab_arch, tab_man = st.tabs([":material/bolt: Empresa de ejemplo", ":material/upload: Subir archivo",
                                      ":material/edit: Ingresar manualmente"])
 
 with tab_ej:
-    st.caption("Un clic, sin escribir nada: tres casos reales del conjunto de prueba.")
+    st.caption("Tres casos reales del conjunto de prueba, con un clic.")
     casos = ejemplos.cargar_ejemplos()
     for col, (i, fila) in zip(st.columns(len(casos)), casos.iterrows()):
         col.button(f"{fila['tipo'].capitalize()} — {fila['empresa']}, {int(fila['anio'])}",
@@ -158,9 +157,9 @@ with tab_man:
         with col_s:
             with st.container(border=True):
                 st.markdown(f"**{titulo}**")
-                c1, c2 = st.columns(2)
+                cols3 = st.columns(3)
                 for n, clave in enumerate(claves):
-                    with (c1 if n % 2 == 0 else c2):
+                    with cols3[n % 3]:
                         etiqueta = ETIQUETAS_CIFRAS[clave]
                         if clave == "ingresos_totales":
                             etiqueta += " (equivale a ventas netas)"

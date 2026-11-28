@@ -1,10 +1,19 @@
 """Páginas informativas de Kairox AI: Inicio, Modelo y Proyecto."""
+import base64
 import html
+from functools import lru_cache
+from pathlib import Path
 
 import streamlit as st
 
 from estilos import LOGO, icono
 from kairox.indicadores import INDICADORES
+
+@lru_cache(maxsize=1)
+def _mascota():
+    datos = (Path(__file__).parent / "assets" / "mascota.webp").read_bytes()
+    return "data:image/webp;base64," + base64.b64encode(datos).decode()
+
 
 REPO = "https://github.com/dsmaurod-gif/Kairox_AI"
 
@@ -19,72 +28,73 @@ def _cabecera(sobre, titulo, texto=""):
 
 
 def pie():
-    _md(f'<div class="kx-pie"><div>{LOGO}'
-        'Proyecto académico del curso Inteligencia Artificial: Principios y Técnicas.<br>'
-        'UPAO, 2026-20. Ingeniería de Sistemas e Inteligencia Artificial.</div>'
-        f'<div><a href="{REPO}" target="_blank" rel="noopener">Repositorio en GitHub</a>'
-        '<small>Herramienta de apoyo con fines académicos. No constituye asesoría financiera.</small></div></div>')
+    _md('<div class="kx-pie">Kairox AI · Proyecto académico UPAO, Inteligencia Artificial: Principios y Técnicas, 2026-20 · '
+        'Herramienta de apoyo; no constituye asesoría financiera.</div>')
 
 
 # ----------------------------------------------------------------------------- inicio
 def inicio(ir):
-    _md('<div class="kx-hero"><div>'
-        '<span class="kx-chip">✦ IA para decisiones de inversión</span>'
-        '<h1 class="kx-h1" style="margin-top:1rem">Evalúa la viabilidad de inversión de una empresa con '
-        '<em>Inteligencia Artificial</em></h1>'
-        '<p class="kx-lead">Ingresa los indicadores financieros y obtén un puntaje de riesgo, junto con las '
-        'variables que más pesaron en la clasificación.</p></div>'
-        '<div><div class="kx-equipo"><div class="kx-pantalla"><div class="tt">Resultado del análisis</div>'
-        '<div class="fila"><div class="kx-mini-anillo"><div class="kx-num">0.34<small>Puntaje de riesgo</small></div></div>'
-        '<div><span class="kx-etq kx-viable">✓ Inversión viable</span>'
-        '<div class="kx-lineas"><i></i><i></i><i></i></div></div></div></div></div>'
-        '<p class="kx-pie-ilus">Ilustración: no es un resultado real.</p></div></div>')
-    c1, c2, _ = st.columns([1.2, 1.2, 4])
-    c1.button("Analizar empresa →", key="inicio_analizar", type="primary", on_click=ir, args=("Analizar",),
-              use_container_width=True)
-    c2.button("Ver el modelo", key="inicio_modelo", on_click=ir, args=("Modelo",), use_container_width=True)
+    c_txt, c_viz = st.columns([1, 1], gap="large", vertical_alignment="center")
+    with c_txt:
+        _md('<span class="kx-chip">✦ IA para decisiones de inversión</span>'
+            '<h1 class="kx-h1" style="margin-top:1rem">Evalúa la viabilidad de inversión de una empresa con '
+            '<em>Inteligencia Artificial</em></h1>'
+            '<p class="kx-lead">Ingresa los indicadores financieros y obtén un puntaje de riesgo, junto con las '
+            'variables que más influyen en la clasificación.</p>')
+        b1, b2, _ = st.columns([1.3, 1.2, 1.5])
+        b1.button("Analizar empresa →", key="inicio_analizar", type="primary", on_click=ir, args=("Analizar",),
+                  use_container_width=True)
+        b2.button(":material/play_circle: Ver el modelo", key="inicio_modelo", on_click=ir, args=("Modelo",),
+                  use_container_width=True)
+    with c_viz:
+        _md('<div class="kx-orb"><div class="c2"></div>'
+            f'<img class="mascota" src="{_mascota()}" alt="">'
+            '<div class="tarjeta"><div class="tt">Resultado del análisis</div><div class="fila">'
+            '<div class="kx-mini-anillo"><div class="kx-num">0.34<small>Puntaje de riesgo</small></div></div>'
+            '<div class="pistas"><span class="kx-etq kx-viable" style="font-size:.85rem">✓ Inversión viable</span>'
+            '<span>Deuda de largo plazo / activos</span><div class="kx-pista"><i style="width:80%"></i></div>'
+            '<span>Tamaño de la empresa</span><div class="kx-pista"><i style="width:60%"></i></div>'
+            '<span>Valor de mercado / pasivos</span><div class="kx-pista"><i style="width:45%"></i></div></div></div></div>'
+            '<span class="ilus">Ilustración: no es un resultado real.</span></div>')
 
     def feat(ic, t, d):
         return f'<div class="kx-card kx-feat">{icono(ic)}<div><b>{t}</b><span>{d}</span></div></div>'
 
-    _md('<div class="kx-trio" style="margin-top:2rem">'
-        + feat("objetivo", "Predicción de apoyo", "Random Forest entrenado con 78,682 observaciones anuales de "
+    _md('<div class="kx-trio">'
+        + feat("capas", "Predicción de apoyo", "Random Forest entrenado con 78,682 observaciones anuales de "
                "empresas reales.")
-        + feat("capas", "Análisis integral", "17 indicadores de liquidez, solvencia, rentabilidad, mercado y tamaño.")
+        + feat("barras", "Análisis integral", "17 indicadores de liquidez, solvencia, rentabilidad, mercado y tamaño.")
         + feat("rayo", "Resultado en segundos", "Clasificación inmediata, con las variables que más influyeron.")
         + '</div>')
 
-    _md('<h2 class="kx-h2" style="text-align:center">¿Cómo funciona?</h2><div class="kx-trio">'
-        '<div class="kx-card"><span class="kx-paso-n">01</span><h4>Ingresa los indicadores</h4><p class="t">'
-        'Elige una empresa de ejemplo, sube un CSV o escribe las 16 cifras. El sistema calcula los 17 indicadores.</p></div>'
-        '<div class="kx-card"><span class="kx-paso-n">02</span><h4>El modelo los procesa</h4><p class="t">'
-        'Se tratan los faltantes y los valores extremos, y el Random Forest calcula el puntaje de riesgo.</p></div>'
-        '<div class="kx-card"><span class="kx-paso-n">03</span><h4>Revisa y decide</h4><p class="t">'
-        'Obtén la clasificación, el puntaje y las variables más influyentes para contrastarlas con tu criterio.</p></div>'
-        '</div>')
+    def paso(n, ic, t, d):
+        return f'<div class="kx-card">{icono(ic)}<div><span class="num">{n}</span><h4>{t}</h4><p class="t">{d}</p></div></div>'
 
-    _md('<p class="kx-sobre" style="margin-top:2.4rem">Transparencia</p>'
-        '<h2 class="kx-h2" style="margin-top:0">Lo que el modelo hace bien y lo que no</h2>'
+    _md('<div class="kx-titulo-lineas"><i></i><h2>¿Cómo funciona?</h2><i></i></div><div class="kx-flujo">'
+        + paso("01", "base", "Ingresa los indicadores", "Elige un ejemplo, sube un CSV o escribe las 16 cifras.")
+        + '<span class="flecha">→</span>'
+        + paso("02", "engranaje", "El modelo los procesa", "Limpia los datos y el Random Forest calcula el puntaje.")
+        + '<span class="flecha">→</span>'
+        + paso("03", "barras", "Revisa y decide", "Clasificación, puntaje y variables relevantes para contrastar con tu criterio.")
+        + '</div>')
+
+    def cifra(ic, n, t):
+        return f'<div class="kx-cifra">{icono(ic)}<div><b class="kx-num">{n}</b><span>{t}</span></div></div>'
+
+    def nota(ic, t, d, clase=""):
+        return f'<div class="kx-card kx-nota-card {clase}">{icono(ic)}<div><h4>{t}</h4><p class="t">{d}</p></div></div>'
+
+    _md('<p class="kx-sobre" style="margin-top:2rem">Transparencia</p>'
+        '<h2 class="kx-h2" style="margin-top:0">Lo que el modelo <em style="font-style:normal;color:var(--prim)">hace bien</em> y lo que no</h2>'
         '<div class="kx-cifras">'
-        '<div class="kx-cifra"><b class="kx-num">17</b><span>indicadores financieros</span></div>'
-        '<div class="kx-cifra"><b class="kx-num">8,971</b><span>empresas, de 1999 a 2018</span></div>'
-        '<div class="kx-cifra"><b class="kx-num">0.388</b><span>de recall: detecta 4 de cada 10 casos de riesgo</span></div>'
-        '<div class="kx-cifra"><b class="kx-num">0.205</b><span>de F1, lejos de la aspiración de 0.80</span></div></div>'
-        '<div class="kx-trio">'
-        '<div class="kx-card"><h4>Apoyo, no veredicto</h4><p class="t">Complementa el análisis financiero. No decide '
-        'por ti ni sustituye el criterio profesional.</p></div>'
-        '<div class="kx-card"><h4>Genera falsas alarmas</h4><p class="t">Por cada caso de riesgo detectado, el modelo '
-        'señala unas seis empresas viables como riesgosas.</p></div>'
-        '<div class="kx-card"><h4>Un puntaje, no una probabilidad</h4><p class="t">El número indica riesgo relativo; '
-        'no equivale a la probabilidad real de que una empresa quiebre.</p></div></div>')
+        + cifra("capas", "17", "indicadores financieros") + cifra("usuarios", "8,971", "empresas, de 1999 a 2018")
+        + cifra("objetivo", "0.388", "de recall: detecta 4 de cada 10 casos de riesgo")
+        + cifra("tendencia", "0.205", "de F1, lejos de la aspiración de 0.80") + '</div><div class="kx-trio">'
+        + nota("check", "Apoyo, no veredicto", "Complementa el análisis financiero. No decide por ti ni sustituye el criterio profesional.", "kx-t-ok")
+        + nota("triangulo", "Genera falsas alarmas", "Por cada caso de riesgo detectado, el modelo señala unas seis empresas viables como riesgosas.", "kx-t-av")
+        + nota("info", "Un puntaje, no una probabilidad", "El número indica riesgo relativo; no equivale a la probabilidad real de que una empresa quiebre.")
+        + '</div>')
     st.button("Ver métricas del modelo →", key="inicio_metricas", on_click=ir, args=("Modelo",))
-
-    with st.container(key="banda"):
-        a, b = st.columns([3, 1], vertical_alignment="center")
-        a.markdown("### Prueba el análisis con una empresa de ejemplo\n\nElige un caso precargado y revisa cómo se "
-                   "presenta el resultado.")
-        b.button("Analizar empresa →", key="banda_analizar", on_click=ir, args=("Analizar",),
-                 use_container_width=True)
     pie()
 
 
@@ -118,8 +128,8 @@ REQUISITOS = [
 
 def modelo_pagina(imp, umbral):
     _cabecera("Transparencia", "Qué tan bien funciona el modelo, con cifras reales",
-              "Resultados sobre empresas que el modelo nunca vio durante el entrenamiento: 15,742 observaciones de "
-              "1,794 empresas, de las cuales 124 pasaron a riesgo crítico.")
+              "Resultados sobre empresas que el modelo nunca vio al entrenar: 15,742 observaciones de 1,794 empresas, "
+              "124 de ellas pasaron a riesgo crítico.")
     t1, t2, t3, t4 = st.tabs(["Rendimiento", "Variables", "Proceso", "Requisitos"])
 
     with t1:
@@ -221,30 +231,46 @@ def proyecto():
         return ('<table class="kx-tabla sin-codigo">'
                 + "".join(f"<tr><td>{k}</td><td>{v}</td></tr>" for k, v in filas) + "</table>")
 
+    def lista(items):
+        return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+    def bloque(titulo, filas, lateral_t, lateral):
+        _md(f'<div class="kx-dos"><div class="kx-card"><h3>{titulo}</h3>{tabla(filas)}</div>'
+            f'<div class="kx-leer" style="margin:.5rem 0"><h3>{lateral_t}</h3>{lista(lateral)}</div></div>')
+
     enlace = f'<a href="{REPO}" target="_blank" rel="noopener">{REPO.split("//")[1]}</a>'
     t1, t2, t3 = st.tabs(["Documentación", "Código", "Ejecución y pruebas"])
     with t1:
-        _md('<div class="kx-card"><h3>Documentación del proyecto</h3>' + tabla([
+        bloque("Documentación del proyecto", [
             ("Problema", "Clasificación binaria supervisada: 0 inversión viable, 1 riesgo crítico."),
             ("Datos", "American Companies Bankruptcy Prediction Dataset (Kaggle; Lombardo et al., 2022): "
                       "78,682 observaciones de 8,971 empresas."),
             ("Requisitos", "11 funcionales y 6 no funcionales, verificados en la pestaña Requisitos del modelo."),
             ("Resultados", "F1 0.205 y recall 0.388 en la prueba; la aspiración de 0.80 no se alcanza."),
-            ("Repositorio", enlace)]) + '</div>')
+            ("Repositorio", enlace)], "Qué incluye", [
+            "Descripción del dominio y su alcance.", "Requisitos y su verificación.",
+            "Limitaciones: puntaje no calibrado y causas del F1 bajo con respaldo desigual.",
+            "Referencias en APA 7."])
     with t2:
-        _md('<div class="kx-card"><h3>Código del sistema</h3>' + tabla([
+        bloque("Código del sistema", [
             ("Cuaderno", f'<a href="{REPO}/tree/main/notebooks" target="_blank" rel="noopener">notebooks/</a> '
                          "(Google Colab, celdas numeradas)."),
             ("Preprocesamiento", "Imputación por mediana, winsorización 1 %–99 % y RobustScaler."),
             ("Partición", "StratifiedGroupKFold por empresa, 5 grupos, semilla 42: 80 % entrenamiento y 20 % prueba."),
             ("Modelado", "Regresión logística, Random Forest y HistGradientBoosting; SMOTE dentro de cada pliegue."),
-            ("Reglas", "Un mismo pipeline en todo experimento y nada se ajusta con el conjunto de prueba.")]) + '</div>')
+            ("Evaluación", "Matriz de confusión, curva precisión-recall, importancia de variables y tiempo de clasificación.")],
+            "Reglas del código", ["Todo experimento usa el mismo pipeline y la validación agrupada por empresa.",
+                                  "Nada se ajusta con el conjunto de prueba.",
+                                  "Para cargar el modelo hay que definir antes la clase Winsorizador."])
     with t3:
-        _md('<div class="kx-card"><h3>Ejecución y pruebas</h3>' + tabla([
+        bloque("Ejecución y pruebas", [
             ("Aplicación", "<code>streamlit run app/app.py</code> con las versiones de <code>requirements.txt</code> "
                            "(scikit-learn 1.6.1 exacta)."),
             ("Pruebas", "<code>pytest -q</code>: integridad del modelo, validaciones, rendimiento y app."),
             ("Rendimiento", "Clasificar una empresa: mediana 0.068 s y máximo 0.083 s (límite: 5 s)."),
             ("Reproducibilidad", "Semilla 42. Respaldo parcial: no se repitió el entrenamiento completo."),
-            ("Pendiente", "Probar la usabilidad con usuarios sin formación técnica (RNF06).")]) + '</div>')
+            ("Entorno", "Google Colab gratuito (2 CPU); el entrenamiento final toma aproximadamente 1.5 minutos.")],
+            "Pruebas pendientes", ["Repetir el entrenamiento completo para confirmar la reproducibilidad.",
+                                   "Probar la interfaz con usuarios sin formación técnica (RNF06).",
+                                   "Probar la aplicación con datos fuera de las condiciones del modelo."])
     pie()
