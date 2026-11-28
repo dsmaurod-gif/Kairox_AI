@@ -19,11 +19,6 @@ def _md(texto):
     st.markdown(texto, unsafe_allow_html=True)
 
 
-def _cabecera(sobre, titulo, texto=""):
-    _md(f'<p class="kx-sobre">{sobre}</p><h1 class="kx-h1" style="margin-top:0">{titulo}</h1>'
-        + (f'<p class="kx-lead">{texto}</p>' if texto else ""))
-
-
 def pie():
     """Cierre de cada página: franja morada con el ícono del modelo, su resumen y el aviso de uso."""
     def col(titulo, items):
@@ -107,52 +102,27 @@ def inicio(ir):
 
 
 # ----------------------------------------------------------------------------- modelo
-def _estado(clave):
-    clase, texto = {"ok": ("kx-e-ok", "Cumplido"), "par": ("kx-e-par", "Parcial"), "no": ("kx-e-no", "No alcanzado"),
-                    "resp": ("kx-e-par", "Respaldo parcial"), "ne": ("kx-e-ne", "No evaluado")}[clave]
-    return f'<span class="kx-est {clase}">{texto}</span>'
-
-
-REQUISITOS = [
-    ("RF01", "Carga de datos", "ok", "Empresa de ejemplo, archivo CSV o ingreso manual."),
-    ("RF02", "Preprocesamiento", "ok", "Pestaña Proceso: imputación, winsorización y escalado."),
-    ("RF03", "Tratamiento del desbalance", "ok", "Pestaña Proceso: SMOTE solo al entrenar."),
-    ("RF04", "División estratificada", "ok", "Pestaña Proceso: partición por empresa, 80 % / 20 %."),
-    ("RF05", "Entrenamiento de modelos", "ok", "Se hizo en Colab; el sitio muestra el resultado."),
-    ("RF06", "Comparación de modelos", "ok", "Tres algoritmos comparados en Colab."),
-    ("RF07", "Matriz de confusión y métricas", "ok", "Pestaña Rendimiento: matriz, métricas por categoría y PR-AUC."),
-    ("RF08", "Predicción de viabilidad", "ok", "Página Analizar: el modelo guardado clasifica con el umbral 0.50."),
-    ("RF09", "Variables relevantes", "ok", "Pestaña Variables: importancia global del Random Forest."),
-    ("RF10", "Presentación de resultados", "ok", "Puntaje, clasificación, variables globales y explicación individual."),
-    ("RF11", "Persistencia del modelo", "ok", "Pestaña Proceso: el modelo se carga, no se reentrena."),
-    ("RNF01", "F1 aspiracional de 0.80", "no", "Pestaña Rendimiento: 0.205 frente a 0.80, a la vista."),
-    ("RNF02", "Interpretación", "ok", "Importancia global y explicación individual aproximada, sin causalidad."),
-    ("RNF03", "Clasificar en menos de 5 s", "ok", "Mediana 0.068 s y máximo 0.083 s medidos en Colab."),
-    ("RNF04", "Confiabilidad", "resp", "El formulario valida cifras y avisa de datos fuera de condiciones."),
-    ("RNF05", "Reproducibilidad", "resp", "Semilla 42; no se repitió el entrenamiento completo."),
-    ("RNF06", "Usabilidad", "ne", "Falta probar con usuarios sin formación técnica."),
-]
-
-
 def modelo_pagina(imp, umbral):
-    _cabecera("Transparencia", "Qué tan bien funciona el modelo, con cifras reales",
-              "Resultados sobre empresas que el modelo nunca vio al entrenar: 15,742 observaciones de 1,794 empresas, "
-              "124 de ellas pasaron a riesgo crítico.")
-    t1, t2, t3, t4 = st.tabs(["Rendimiento", "Variables", "Proceso", "Requisitos"])
+    _md('<span class="kx-pagina-modelo"></span><h1 class="kx-h1 kx-h1-pagina">Funcionamiento</h1>')
+    t1, t2, t3 = st.tabs(["Rendimiento", "Variables", "Proceso"])
+
+    def kpi(titulo, valor, nota):
+        return (f'<div class="kx-kpi"><span class="t">{titulo}</span><b class="kx-num">{valor}</b>'
+                f'<span class="n">{nota}</span></div>')
 
     with t1:
-        _md('<div class="kx-cifras">'
-            '<div class="kx-cifra"><span>F1-score (riesgo)</span><b class="kx-num">0.205</b><span>IC 95 %: 0.170–0.238</span></div>'
-            '<div class="kx-cifra"><span>Recall (riesgo)</span><b class="kx-num">0.388</b><span>IC 95 %: 0.334–0.443</span></div>'
-            '<div class="kx-cifra"><span>Precisión (riesgo)</span><b class="kx-num">0.139</b><span>Una de cada siete alertas es real</span></div>'
-            '<div class="kx-cifra"><span>PR-AUC</span><b class="kx-num">0.135</b><span>Sin capacidad predictiva: 0.067</span></div></div>'
-            '<div class="kx-meta"><h3>Meta de desempeño (RNF01): no alcanzada <span class="kx-tag">Aspiración, no garantía</span></h3>'
-            '<p style="margin:.2rem 0 0;font-size:.92rem">El requisito plantea aspirar a un F1-score de 0.80 con prioridad en el '
-            'recall de la categoría de riesgo crítico. En la prueba el modelo obtuvo 0.205. Por eso el resultado debe leerse '
-            'como una alerta para revisar, no como un veredicto.</p>'
+        _md('<div class="kx-kpis">'
+            + kpi("F1-score (riesgo)", "0.205", "IC 95 %: 0.170–0.238")
+            + kpi("Recall (riesgo)", "0.388", "IC 95 %: 0.334–0.443")
+            + kpi("Precisión (riesgo)", "0.139", "Una de cada siete alertas es real")
+            + kpi("PR-AUC", "0.135", "Sin capacidad predictiva: 0.067") + '</div>'
+            '<div class="kx-meta"><h3>Meta de desempeño</h3>'
+            '<p style="margin:.2rem 0 0;font-size:.92rem">Se aspira a un F1-score de 0.80, con prioridad en el recall de la '
+            'categoría de riesgo crítico. El modelo obtuvo 0.205; por eso el resultado se lee como una alerta para revisar, '
+            'no como un veredicto.</p>'
             '<div class="kx-prog"><i style="width:20.5%"></i><u style="left:80%"></u></div>'
             '<div class="kx-esc kx-num" style="color:var(--av-t)"><span>0</span><span>0.205 obtenido · 0.80 meta</span><span>1</span></div></div>'
-            '<div class="kx-dos"><div class="kx-card"><h3>Matriz de confusión (conjunto de prueba)</h3>'
+            '<div class="kx-dos kx-iguales"><div class="kx-card"><h3>Matriz de confusión (conjunto de prueba)</h3>'
             f'<p class="kx-sub">Umbral {umbral:.2f}. Número de observaciones anuales y, debajo, el porcentaje de su fila real.</p>'
             '<div class="kx-mat"><span></span><span style="text-align:center">Predicho: viable</span><span style="text-align:center">Predicho: riesgo</span>'
             '<span>Real: viable</span><div class="c kx-c-ok"><b class="kx-num">12,177</b><small>82.9 % · aciertos</small></div>'
@@ -190,7 +160,7 @@ def modelo_pagina(imp, umbral):
             f'<div class="kx-grupo">{g}</div><div class="kx-pastillas">'
             + "".join(f"<span>{html.escape(INDICADORES[v][0])}</span>" for v in vs) + "</div>"
             for g, vs in grupos.items())
-        _md('<div class="kx-dos"><div class="kx-card"><h3>Variables que más usa el modelo</h3>'
+        _md('<div class="kx-dos kx-iguales"><div class="kx-card"><h3>Variables que más usa el modelo</h3>'
             '<p class="kx-sub">Importancia global del Random Forest (promedio de 300 árboles). Las cinco primeras suman '
             f'{imp.iloc[:5].sum():.1f} %.</p>{barras}</div>'
             f'<div class="kx-panel"><h3>Los 17 indicadores</h3>{pastillas}'
@@ -212,19 +182,12 @@ def modelo_pagina(imp, umbral):
                  ("Variables de entrada", "17 (16 razones + tamaño)"), ("Umbral de decisión", f"{umbral:.2f}"),
                  ("Semilla", "42"), ("Entrenamiento", "62,940 obs. · 7,177 empresas"),
                  ("Tiempo de clasificación", "mediana 0.068 s · máx. 0.083 s"),
-                 ("Archivos", "modelo_final.joblib y metadatos .json"),
                  ("Validación cruzada", "F1 0.221 ± 0.035 · recall 0.412"),
                  ("Datos", "78,682 obs. de 8,971 empresas (1999–2018)")]
         filas = "".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in ficha)
-        _md(f'<div class="kx-card"><h3>Qué ocurre con una empresa nueva</h3><div class="kx-pasos6">{tarjetas}</div></div>'
+        _md(f'<div class="kx-card kx-bloque"><h3>Qué ocurre con una empresa nueva</h3><div class="kx-pasos6">{tarjetas}</div></div>'
             f'<div class="kx-card"><h3>Ficha del modelo guardado</h3><div class="kx-ficha">{filas}</div>'
             '<p class="kx-nota" style="margin-top:.8rem">La partición es por empresa: 7,177 para entrenar y 1,794 para la prueba '
             'final, sin ninguna empresa compartida. El conjunto de prueba se usó una sola vez.</p></div>')
 
-    with t4:
-        filas = "".join(f"<tr><td>{r}</td><td>{n}</td><td>{_estado(e)}</td><td>{d}</td></tr>"
-                        for r, n, e, d in REQUISITOS)
-        _md('<div class="kx-card"><h3>Verificación de requisitos</h3><p class="kx-sub">Estado según la Tabla 14 del informe, '
-            'con la columna final adaptada a esta aplicación.</p><div class="kx-scroll"><table class="kx-tabla"><tr><th>Req.</th>'
-            f'<th>Requisito</th><th>Estado</th><th>En la aplicación</th></tr>{filas}</table></div></div>')
     pie()

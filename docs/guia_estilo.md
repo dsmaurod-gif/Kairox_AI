@@ -36,6 +36,6 @@ La app reproduce el flujo y el aspecto del prototipo de diseño, sin necesidad d
 
 ## Estructura de la interfaz (rediseño)
 
-- Tres páginas con barra superior: **Inicio**, **Analizar** y **Modelo** (Rendimiento, Variables, Proceso, Requisitos). Cada página cierra con una franja morada que lleva el ícono de Kairox AI.
+- Tres páginas con barra superior: **Inicio**, **Analizar** y **Modelo** (título «Funcionamiento»; pestañas Rendimiento, Variables y Proceso). Cada página cierra con una franja morada que lleva el ícono de Kairox AI.
 - Estilos e íconos en `app/estilos.py`; páginas informativas en `app/paginas.py`; flujo de análisis en `app/app.py`.
 - El puntaje se muestra siempre en escala 0–1, nunca como porcentaje ni probabilidad.

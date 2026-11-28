@@ -119,6 +119,11 @@ def test_inicio_por_defecto_y_navegacion():
 def test_pagina_modelo():
     at = _app("Modelo")
     assert "Matriz de confusión" in _html(at) and "0.205" in _html(at)
+    html = _html(at)
+    assert "Funcionamiento" in html and "Meta de desempeño" in html
+    # sin referencias a la documentación interna (códigos de requisitos, tabla del informe)
+    assert "RNF" not in html and "Tabla 14" not in html and "Qué tan bien funciona" not in html
+    assert [t.label for t in at.tabs] == ["Rendimiento", "Variables", "Proceso"]
 
 
 def test_pagina_proyecto_retirada():
