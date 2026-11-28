@@ -87,7 +87,7 @@ def test_inicio_por_defecto_y_navegacion():
     at.run()
     assert not at.exception
     html = _html(at)
-    assert "Inteligencia Artificial" in html and "Lo que el modelo hace bien y lo que no" in html
+    assert "Inteligencia Artificial" in html and "Transparencia" in html and "y lo que no" in html
     at.button(key="inicio_analizar").click().run()
     assert not at.exception and "Para qué sirve y para qué no" in _html(at)
 
