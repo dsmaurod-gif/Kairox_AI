@@ -25,7 +25,9 @@ def _html(at):
 def test_carga_sin_excepciones_y_sin_resultado():
     at = _app()
     html = _html(at)
-    assert "Kairox AI" in html and "Para qué sirve y para qué no" in html
+    assert "Kairox AI" in html and "Carga los datos de la empresa" in html
+    assert "Para qué sirve y para qué no" not in html
+    assert at.button(key="paso_off_resultado").disabled  # sin análisis no hay resultado
     assert "Puntaje de riesgo" not in html  # aún no se analizó
     assert at.button(key="analizar").disabled  # sin activo_total hay bloqueos
     assert "El activo total debe ser mayor que cero" in html
@@ -54,10 +56,12 @@ def test_ejemplos_un_clic(caso, etiqueta, ocurrio):
 def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
     at = _app()
     at.button(key="ej_1").click().run()
-    assert at.number_input(key="in_activo_total").value == pytest.approx(18047.101)
     assert "Lo que ocurrió" in _html(at)
+    at.button(key="paso_off_datos").click().run()
+    assert at.number_input(key="in_activo_total").value == pytest.approx(18047.101)
     at.number_input(key="in_activo_total").set_value(18000.0).run()
-    assert not at.exception
+    assert not at.exception and "modificadas" in _html(at)
+    at.button(key="paso_off_resultado").click().run()
     html = _html(at)
     assert "Lo que ocurrió: la empresa" not in html and "modificadas" in html
     assert "Puntaje de riesgo" in html  # el resultado se recalcula
@@ -66,6 +70,7 @@ def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
 def test_bloqueo_desactiva_el_boton():
     at = _app()
     at.button(key="ej_1").click().run()
+    at.button(key="paso_off_datos").click().run()
     assert not at.button(key="analizar").disabled
     at.number_input(key="in_activo_total").set_value(0.0).run()
     assert at.button(key="analizar").disabled
@@ -82,18 +87,45 @@ def test_manual_analizar():
     assert not at.exception and "Puntaje de riesgo" in _html(at)
 
 
+def test_pasos_datos_y_resultado():
+    """1 Datos muestra la carga de cifras; 2 Resultado, el análisis; las cifras se conservan al alternar."""
+    at = _app()
+    at.button(key="ej_2").click().run()
+    assert "Puntaje de riesgo" in _html(at) and "Carga los datos de la empresa" not in _html(at)
+    at.button(key="paso_off_datos").click().run()
+    assert "Carga los datos de la empresa" in _html(at) and "Puntaje de riesgo" not in _html(at)
+    assert at.number_input(key="in_activo_total").value is not None
+    at.button(key="paso_off_resultado").click().run()
+    assert not at.exception and "Puntaje de riesgo" in _html(at)
+    at.button(key="cambiar_datos").click().run()
+    assert "Carga los datos de la empresa" in _html(at)
+
+
 def test_inicio_por_defecto_y_navegacion():
     at = AppTest.from_file(RUTA_APP, default_timeout=60)
     at.run()
     assert not at.exception
     html = _html(at)
-    assert "Inteligencia Artificial" in html and "Transparencia" in html and "y lo que no" in html
+    assert "Inteligencia Artificial" in html and "Transparencia" in html
+    assert "y lo que no" not in html and "Resultado del análisis" not in html
+    # barra superior: solo Inicio, Analizar y Modelo (sin Proyecto ni botón redundante)
+    etiquetas = [b.label for b in at.button if b.key and b.key.startswith("nav_")]
+    assert etiquetas == ["Inicio", "Analizar", "Modelo"]
+    assert "kx-pie-franja" in html
     at.button(key="inicio_analizar").click().run()
-    assert not at.exception and "Para qué sirve y para qué no" in _html(at)
+    assert not at.exception and "Carga los datos de la empresa" in _html(at)
 
 
-@pytest.mark.parametrize("pagina,texto", [("Modelo", "Matriz de confusión"), ("Proyecto", "Documentación del proyecto")])
-def test_paginas_informativas(pagina, texto):
-    at = _app(pagina)
-    assert texto in _html(at)
-    assert "0.205" in _html(at) or pagina == "Proyecto"
+def test_pagina_modelo():
+    at = _app("Modelo")
+    assert "Matriz de confusión" in _html(at) and "0.205" in _html(at)
+    html = _html(at)
+    assert "Funcionamiento" in html and "Meta de desempeño" in html
+    # sin referencias a la documentación interna (códigos de requisitos, tabla del informe)
+    assert "RNF" not in html and "Tabla 14" not in html and "Qué tan bien funciona" not in html
+    assert [t.label for t in at.tabs] == ["Rendimiento", "Variables", "Proceso"]
+
+
+def test_pagina_proyecto_retirada():
+    at = _app("Proyecto")  # un estado antiguo vuelve a Inicio
+    assert "Documentación del proyecto" not in _html(at) and "Inteligencia Artificial" in _html(at)
