@@ -10,8 +10,9 @@ from kairox.indicadores import CIFRAS_ENTRADA
 RUTA_APP = str(Path(__file__).resolve().parents[1] / "app" / "app.py")
 
 
-def _app():
+def _app(pagina="Analizar"):
     at = AppTest.from_file(RUTA_APP, default_timeout=60)
+    at.session_state["pagina"] = pagina
     at.run()
     assert not at.exception
     return at
@@ -79,3 +80,20 @@ def test_manual_analizar():
     assert not at.button(key="analizar").disabled
     at.button(key="analizar").click().run()
     assert not at.exception and "Puntaje de riesgo" in _html(at)
+
+
+def test_inicio_por_defecto_y_navegacion():
+    at = AppTest.from_file(RUTA_APP, default_timeout=60)
+    at.run()
+    assert not at.exception
+    html = _html(at)
+    assert "Inteligencia Artificial" in html and "Lo que el modelo hace bien y lo que no" in html
+    at.button(key="inicio_analizar").click().run()
+    assert not at.exception and "Para qué sirve y para qué no" in _html(at)
+
+
+@pytest.mark.parametrize("pagina,texto", [("Modelo", "Matriz de confusión"), ("Proyecto", "Documentación del proyecto")])
+def test_paginas_informativas(pagina, texto):
+    at = _app(pagina)
+    assert texto in _html(at)
+    assert "0.205" in _html(at) or pagina == "Proyecto"
