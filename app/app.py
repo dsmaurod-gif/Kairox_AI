@@ -124,6 +124,9 @@ PAGINAS = ("Inicio", "Analizar", "Modelo")
 if ESTADO["pagina"] not in PAGINAS:
     ESTADO["pagina"] = "Inicio"
 
+# Logo superior: solo se ve en celular (en escritorio y tableta el logo va dentro de la barra de navegación)
+st.markdown(f'<div class="kx-topbar">{LOGO}</div>', unsafe_allow_html=True)
+
 with st.container(key="nav"):
     columnas = st.columns([4, 1, 1, 1], vertical_alignment="center")
     columnas[0].markdown(LOGO, unsafe_allow_html=True)
