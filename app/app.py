@@ -247,9 +247,17 @@ if vista == "datos":
 
 # ----------------------------------------------------------------------------- paso 2: resultado
 if vista == "resultado":
-    if editado and ESTADO["caso"] is not None:
+    caso = ESTADO["caso"]
+    if editado and caso is not None:
+        # cifras editadas: no se muestra el desenlace real del caso original
         st.markdown(f'<p class="kx-nota kx-origen">Empresa analizada · origen: <b>Ingreso manual</b> · '
-                    f'{esc(texto_origen_editado())}</p>', unsafe_allow_html=True)
+                    f'{esc(texto_origen_editado())}<br>Las cifras fueron modificadas: el resultado ya no corresponde '
+                    'al caso de ejemplo.</p>', unsafe_allow_html=True)
+    elif caso is not None:
+        # ejemplo sin editar: el rótulo y el desenlace real van en la misma línea de origen
+        st.markdown(f'<p class="kx-nota kx-origen">Empresa analizada · origen: <b>{esc(ESTADO["origen"])}</b> · '
+                    f'{esc(caso["empresa"])}, {caso["anio"]} · {esc(ejemplos.lo_que_ocurrio(caso["riesgo_real"]))}'
+                    f'<br>{esc(ejemplos.rotulo(caso["tipo"]))}</p>', unsafe_allow_html=True)
     else:
         st.markdown(f'<p class="kx-nota kx-origen">Empresa analizada · origen: <b>{esc(ESTADO["origen"])}</b>'
                     f'{" (cifras modificadas)" if editado else ""}</p>', unsafe_allow_html=True)
@@ -269,9 +277,9 @@ if vista == "resultado":
              "inversión sea segura.")
     ancho = min(max(puntaje, 0), 1) * 100
 
-    # cada fila va en su contenedor para que sus dos tarjetas queden alineadas y de la misma altura
-    col_a, col_b = st.container(key="res_fila1").columns(2, gap="large")
-    with col_a:
+    # dos columnas: izquierda = puntaje y explicación individual; derecha = variables (iguala la altura de la izquierda)
+    col_izq, col_der = st.container(key="res_cols").columns(2, gap="large")
+    with col_izq:
         st.markdown(
             f'<div class="kx-card"><div class="kx-res">'
             f'<div class="kx-anillo" style="--p:{ancho:.1f}%;--c:{color}"><div class="kx-anillo-i">'
@@ -281,31 +289,6 @@ if vista == "resultado":
             f'<div class="kx-barra"><div class="kx-punto" style="left:{ancho:.1f}%"></div>'
             f'<div class="kx-marca"><b>Umbral {umbral:.2f}</b></div></div>'
             f'<div class="kx-esc kx-num"><span>0.00</span><span>1.00</span></div></div>', unsafe_allow_html=True)
-        caso = ESTADO["caso"]
-        if caso is not None and not editado:
-            st.markdown(f'<div class="kx-card"><p class="kx-nota" style="margin:0">{esc(ejemplos.rotulo(caso["tipo"]))}</p>'
-                        f'<p style="margin:.3rem 0 0"><b>{esc(ejemplos.lo_que_ocurrio(caso["riesgo_real"]))}</b> '
-                        f'({esc(caso["empresa"])}, {caso["anio"]}).</p></div>', unsafe_allow_html=True)
-        elif caso is not None and editado:
-            st.markdown('<p class="kx-nota">Las cifras fueron modificadas: el resultado ya no corresponde al '
-                        'caso de ejemplo.</p>', unsafe_allow_html=True)
-    with col_b:
-        mayor = float(imp.iloc[0])
-        barras = "".join(
-            f'<div class="kx-var"><div class="a">{esc(INDICADORES[v][0])}<span>Esta empresa: '
-            f'<b class="kx-num">{fmt(variables.iloc[0][v])}</b></span></div>'
-            f'<div class="kx-pista"><i style="width:{imp[v] / mayor * 100:.0f}%"></i></div>'
-            f'<span class="kx-nota">Importancia {imp[v]:.1f} % · {esc(INDICADORES[v][1])}</span></div>'
-            for v in list(imp.index[:5]))
-        st.markdown(f'<div class="kx-card"><h3>Variables que más usa el modelo</h3>'
-                    f'<p class="kx-sub">Importancia global del modelo, igual para todas las empresas; a la derecha, '
-                    f'el valor de esta empresa.</p>{barras}'
-                    f'<p class="kx-nota" style="margin:.8rem 0 0">Estas cinco suman {imp.iloc[:5].sum():.1f} %. '
-                    'La importancia no dice si un valor sube o baja el riesgo ni prueba causalidad.</p></div>',
-                    unsafe_allow_html=True)
-
-    col_c, col_d = st.container(key="res_fila2").columns(2, gap="large")
-    with col_c:
         filas = ""
         for e in expl["efectos"]:
             if e["sin_dato"]:
@@ -320,18 +303,33 @@ if vista == "resultado":
         st.markdown(f'<div class="kx-card"><h3>Explicación individual</h3>{filas}'
                     f'<p class="kx-nota" style="margin:.6rem 0 0">{esc(expl["nota"])}</p></div>',
                     unsafe_allow_html=True)
-    with col_d:
-        st.markdown(
-            '<div class="kx-leer"><h3>Cómo leer este resultado</h3><ul>'
-            '<li>El puntaje indica riesgo relativo; no es la probabilidad real de que la empresa quiebre, porque '
-            'SMOTE equilibra las clases y la probabilidad no está calibrada.</li>'
-            '<li>Una clasificación de riesgo crítico es una alerta para revisar la empresa, no una conclusión.</li>'
-            '<li>En la prueba con empresas que no vio al entrenar, el modelo detectó 4 de cada 10 observaciones de '
-            'riesgo y solo una de cada siete alertas fue real (F1 0.205, lejos de la aspiración de 0.80).</li>'
-            '<li>Las cifras que se ingresan se suponen veraces y completas; si faltan datos, se imputan con la '
-            'mediana y el resultado es menos confiable.</li>'
-            '<li>El análisis no define cuánto ni cuándo invertir, y no sustituye el criterio profesional.</li>'
-            '</ul></div>', unsafe_allow_html=True)
+    with col_der:
+        mayor = float(imp.iloc[0])
+        barras = "".join(
+            f'<div class="kx-var"><div class="a">{esc(INDICADORES[v][0])}<span>Esta empresa: '
+            f'<b class="kx-num">{fmt(variables.iloc[0][v])}</b></span></div>'
+            f'<div class="kx-pista"><i style="width:{imp[v] / mayor * 100:.0f}%"></i></div>'
+            f'<span class="kx-nota">Importancia {imp[v]:.1f} % · {esc(INDICADORES[v][1])}</span></div>'
+            for v in list(imp.index[:5]))
+        st.markdown(f'<div class="kx-card"><h3>Variables que más usa el modelo</h3>'
+                    f'<p class="kx-sub">Importancia global del modelo, igual para todas las empresas; a la derecha, '
+                    f'el valor de esta empresa.</p>{barras}'
+                    f'<p class="kx-nota" style="margin:.8rem 0 0">Estas cinco suman {imp.iloc[:5].sum():.1f} %. '
+                    'La importancia no dice si un valor sube o baja el riesgo ni prueba causalidad.</p></div>',
+                    unsafe_allow_html=True)
+
+    # «Cómo leer este resultado» a todo el ancho
+    st.markdown(
+        '<div class="kx-leer"><h3>Cómo leer este resultado</h3><ul>'
+        '<li>El puntaje indica riesgo relativo; no es la probabilidad real de que la empresa quiebre, porque '
+        'SMOTE equilibra las clases y la probabilidad no está calibrada.</li>'
+        '<li>Una clasificación de riesgo crítico es una alerta para revisar la empresa, no una conclusión.</li>'
+        '<li>En la prueba con empresas que no vio al entrenar, el modelo detectó 4 de cada 10 observaciones de '
+        'riesgo y solo una de cada siete alertas fue real (F1 0.205, lejos de la aspiración de 0.80).</li>'
+        '<li>Las cifras que se ingresan se suponen veraces y completas; si faltan datos, se imputan con la '
+        'mediana y el resultado es menos confiable.</li>'
+        '<li>El análisis no define cuánto ni cuándo invertir, y no sustituye el criterio profesional.</li>'
+        '</ul></div>', unsafe_allow_html=True)
     # Indicadores calculados (antes en Datos): los 17 valores de la empresa, incluidos los que no aparecen arriba
     tarjetas = "".join(
         f'<div class="kx-ind"><div class="a"><em>{esc(INDICADORES[v][0])}</em>'

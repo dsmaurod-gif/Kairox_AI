@@ -59,6 +59,12 @@ def test_ejemplos_un_clic(caso, etiqueta, ocurrio):
     html = _html(at)
     assert f"{fila['puntaje_referencia']:.2f}" in html and etiqueta in html
     assert f"Lo que ocurrió: {ocurrio}" in html and ejemplos.rotulo(fila["tipo"]) in html
+    # el desenlace va dentro de la línea de origen; ya no existe la tarjeta «Lo que ocurrió» como bloque aparte
+    assert (f"origen: <b>Empresa de ejemplo ({fila['tipo']})</b> · {fila['empresa']}, {int(fila['anio'])} · "
+            f"Lo que ocurrió: {ocurrio}") in html
+    assert '<div class="kx-card"><p class="kx-nota" style="margin:0">' not in html
+    for titulo in ("Explicación individual", "Variables que más usa el modelo", "Cómo leer este resultado"):
+        assert titulo in html
     assert "Umbral 0.50" in html and "Variables que más usa el modelo" in html
     assert "Tiempo de cálculo de la última predicción" in html
     # el puntaje no se presenta como probabilidad ni como porcentaje
@@ -88,6 +94,7 @@ def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
     at.button(key="paso_off_resultado").click().run()
     html = _html(at)
     assert "Lo que ocurrió: la empresa" not in html and "modificadas" in html
+    assert "Lo que ocurrió" not in html and ejemplos.rotulo("acierto") not in html  # sin desenlace con cifras editadas
     assert "Puntaje de riesgo" in html  # el resultado se recalcula
     # en Resultado: misma redacción, sin acierto / falsa alarma / no detectado
     assert "origen: <b>Ingreso manual</b> · a partir de C_333, 2009, con cifras modificadas" in html
@@ -230,3 +237,28 @@ def test_al_salir_de_analizar_se_vuelve_a_datos_por_defecto():
     at.button(key="nav_off_Analizar").click().run()
     assert "Puntaje de riesgo" not in _html(at) and "Datos preliminares" not in _html(at)
     assert at.button(key="paso_off_resultado").disabled
+
+
+def test_resultado_en_dos_columnas_y_orden_de_bloques():
+    """Orden de lectura (y del apilado en celular): puntaje, explicación, variables, cómo leer, indicadores."""
+    at = _app()
+    at.button(key="ej_2").click().run()
+    at.button(key="analizar").click().run()
+    assert not at.exception
+    html = _html(at)
+    marcas = ["Puntaje de riesgo", "Explicación individual", "Variables que más usa el modelo",
+              "Cómo leer este resultado", "Indicadores calculados"]
+    inicio = html.index('<div class="kx-card"><div class="kx-res">')  # el CSS también nombra algunos bloques
+    posiciones = [html.index(m, inicio) for m in marcas]
+    assert posiciones == sorted(posiciones)
+    # la tarjeta de «Cómo leer» ya no va dentro de una columna: sus viñetas se reparten con CSS
+    assert html.count("<li>") >= 5 and "kx-leer" in html
+    assert "kx-res" in html and "Tiempo de cálculo de la última predicción" in html
+
+
+def test_boton_analizar_con_y_sin_avisos():
+    at = _app()
+    assert 'class="kx-aviso"' not in _html(at) and at.button(key="analizar").disabled
+    at.number_input(key="in_inventario").set_value(5.0).run()
+    html = _html(at)
+    assert 'class="kx-bloqueo"' in html and 'class="kx-aviso"' in html and at.button(key="analizar").disabled

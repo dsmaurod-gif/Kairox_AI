@@ -105,17 +105,27 @@ p{line-height:1.6;}
 .block-container:has(.kx-pagina-analizar) [data-testid="stTabs"] [role="tablist"]{justify-content:center;}
 .kx-centro{text-align:center;margin:0;}
 
-/* resultado: las dos tarjetas de cada fila se igualan en altura y quedan alineadas */
-.st-key-res_fila1 [data-testid="stColumn"],.st-key-res_fila2 [data-testid="stColumn"]{display:flex;flex-direction:column;}
-.st-key-res_fila1 [data-testid="stColumn"]>[data-testid="stVerticalBlock"],.st-key-res_fila2 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]{flex:1 1 auto;}
-.st-key-res_fila1 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child,
-.st-key-res_fila2 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child{flex:1 1 auto;display:flex;flex-direction:column;}
-.st-key-res_fila1 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child :is([data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]),
-.st-key-res_fila2 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child :is([data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]){flex:1 1 auto;display:flex;flex-direction:column;}
-.st-key-res_fila1 [data-testid="stElementContainer"]:last-child :is(.kx-card,.kx-leer),.st-key-res_fila2 [data-testid="stElementContainer"]:last-child :is(.kx-card,.kx-leer){flex:1 1 auto;box-sizing:border-box;}
-
-.st-key-res_fila1 [data-testid="stMarkdown"]>div,.st-key-res_fila2 [data-testid="stMarkdown"]>div,.st-key-res_fila1 [data-testid="stMarkdownContainer"],.st-key-res_fila2 [data-testid="stMarkdownContainer"]{margin:0!important;}
-.st-key-res_fila1 [data-testid="stMarkdown"]>div,.st-key-res_fila2 [data-testid="stMarkdown"]>div{flex:1 1 auto;flex-direction:column;align-items:stretch;}
+/* resultado: dos columnas (puntaje y explicación | variables); la tarjeta de la derecha iguala la altura de la columna izquierda */
+.st-key-res_cols [data-testid="stColumn"]{display:flex;flex-direction:column;}
+.st-key-res_cols [data-testid="stColumn"]>[data-testid="stVerticalBlock"]{flex:1 1 auto;}
+.st-key-res_cols [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child{flex:1 1 auto;display:flex;flex-direction:column;}
+.st-key-res_cols [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child :is([data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]){flex:1 1 auto;display:flex;flex-direction:column;}
+.st-key-res_cols [data-testid="stElementContainer"]:last-child .kx-card{flex:1 1 auto;box-sizing:border-box;}
+.st-key-res_cols [data-testid="stMarkdown"]>div,.st-key-res_cols [data-testid="stMarkdownContainer"]{margin:0!important;}
+.st-key-res_cols [data-testid="stMarkdown"]>div{flex:1 1 auto;flex-direction:column;align-items:stretch;}
+/* «Cómo leer este resultado» a todo el ancho: viñetas en columnas (3 en escritorio, 2 en tableta, 1 en celular) */
+.kx-leer ul{column-count:3;column-gap:2.4rem;}
+.kx-leer li{break-inside:avoid;margin-bottom:.55rem;}
+@media (max-width:1024px){.kx-leer ul{column-count:2;}}
+@media (max-width:640px){.kx-leer ul{column-count:1;}}
+/* datos: separación entre el último aviso o bloqueo y el botón «Analizar empresa» (solo cuando hay avisos).
+   El aviso sobresale 16 px de su contenedor (margen negativo de Streamlit), por eso la separación real era de 6 px. */
+.block-container:has(.kx-pagina-analizar) [data-testid="stElementContainer"]:has(.kx-aviso,.kx-bloqueo)+[data-testid="stLayoutWrapper"]{margin-top:1.2rem;}
+@media (max-width:640px){
+.block-container:has(.kx-pagina-analizar) [data-testid="stElementContainer"]:has(.kx-aviso,.kx-bloqueo)+[data-testid="stLayoutWrapper"]{margin-top:1.5rem;}
+/* con avisos, al apilarse, las dos columnas vacías que centran el botón sumaban ~2 rem más de separación */
+.block-container:has(.kx-pagina-analizar) [data-testid="stElementContainer"]:has(.kx-aviso,.kx-bloqueo)+[data-testid="stLayoutWrapper"] [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:not(:has(.st-key-analizar)){display:none;}
+}
 
 /* modelo: descripción flotante de cada variable (reutiliza el texto del glosario) */
 .kx-var .a .kx-tip{position:relative;cursor:help;font-weight:600;font-size:.92rem;color:var(--tinta);border-bottom:1px dotted var(--medio);}
