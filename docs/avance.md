@@ -173,3 +173,23 @@ limpiar_cuaderno.py sobre el cuaderno real: 0 hallazgos antes y después; RESULT
 - `docs/declaracion_uso_ia.md`: completado el uso de Gemini (configuración de Git/VS Code; evaluación técnica de decisiones de arquitectura y del determinismo del modelo, `n_jobs=1`; validación de criterios de diseño de la interfaz; revisión de decisiones por etapa). El documento se revisará antes de la entrega final.
 - `data/README_datos.md`: el enlace de Kaggle y la licencia del dataset quedan como «[completar]» para agregarlos manualmente desde la fuente original.
 - Eliminados todos los `.gitkeep` (`data/`, `reports/`, `scripts/`, `notebooks/`, además de los de `app/` y `.streamlit/`); ya no queda ninguno en el árbol.
+
+## Adaptación móvil (rama feature/adaptacion-movil, 2026-11-29)
+
+**Hecho**
+- Se agregó al final del CSS de `app/estilos.py` el bloque móvil de `docs/diseno_movil/movil.css` (todo dentro de `@media (max-width:640px)`), más ajustes validados en la app real; en `app/app.py`, el logo superior `.kx-topbar`; en `app/paginas.py`, los `data-label` de la tabla de categorías y la nota «Toca el nombre de una variable para ver su descripción.» (solo visible en celular).
+- No se tocaron `src/`, `models/`, `data/` ni `notebooks/`; ninguna cifra, texto de resultados ni lógica cambió.
+
+**Ajustes frente a la maqueta** (selectores de Streamlit 1.67 que no coincidían; detalle en `docs/guia_estilo.md`)
+- `.kx-topbar` va dentro de un contenedor de Streamlit que, sin ocultarlo con `:has()`, dejaba un hueco en escritorio.
+- Título de Inicio, íconos de las pestañas de carga, campos numéricos, ancla de los títulos, botón desactivado de «2 · Resultado» y botón «Upload» del cargador de archivos.
+- La tabla de categorías ocupa todo el ancho de su tarjeta.
+
+**Verificación** (Chromium controlado con Playwright; servidor `streamlit run app/app.py`)
+- 390×844, 360×740 y 430×932, recorriendo Inicio; Analizar con las 3 opciones; ejemplo «Falsa alarma — C_2595, 2015» analizado; Resultado; Modelo con sus 3 pestañas y el panel de descripción de una variable: `scrollWidth === clientWidth` en todas (sin desplazamiento horizontal), ningún botón, pestaña ni campo con menos de 44 px y campos con 16 px.
+- Escritorio a 1280 px: posiciones y alturas (barra, títulos, primera tarjeta y pie) idénticas antes y después en Inicio, Analizar y las tres pestañas de Modelo. Tableta a 800 px: barra superior estática, sin logo superior y pestañas en fila.
+- `pytest -q -rs`: 75 passed, 6 omitidas (las que requieren `datos_locales/`).
+
+**No verificado:** no se probó en un celular real ni en Safari/iOS (zoom de campos, barra inferior con `safe-area-inset-bottom`); tampoco se compararon píxel a píxel los PNG de la maqueta.
+
+**Diferencias frente a los PNG:** en 390 px el título «Carga los datos de la empresa» se parte en dos líneas (la maqueta lo muestra en una) porque se usa la tipografía Merriweather real.
