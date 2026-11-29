@@ -4,8 +4,8 @@
 
 Dataset de origen: **American Companies Bankruptcy Prediction Dataset** (Kaggle; Lombardo et al., 2022): 78,682 observaciones anuales de 8,971 empresas (1999–2018).
 
-- Enlace de Kaggle: [completar]
-- Licencia del dataset: [completar]
+- Enlace de Kaggle: (https://www.kaggle.com/datasets/utkarshx27/american-companies-bankruptcy-prediction-dataset)
+- Licencia del dataset: CC0: Public Domain (según la página de Kaggle)
 
 El dataset completo **no se incluye** en este repositorio. Para reproducir los datos hay que obtenerlo del origen indicado.
 
