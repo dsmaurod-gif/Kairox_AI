@@ -2,7 +2,7 @@
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 :root{--prim:#5935C5;--prim-h:#46289F;--medio:#A78BFA;--claro:#CBB9FA;--suave:#EFE9FD;--f3:#F8F6FD;
 --b1:#E8DDFB;--b2:#D6C6F6;--tinta:#211747;--txt:#5B5378;--tenue:#70688D;
 --ok-f:#DDF5E4;--ok-t:#17612F;--rg-f:#FBE3E8;--rg-t:#8E1F3A;--rg-b:#A12A47;--av-f:#FFF0D9;--av-t:#6B4308;}
@@ -97,11 +97,11 @@ p{line-height:1.6;}
 .block-container:has(.kx-pagina-analizar) .kx-var{margin:1rem 0;}
 .block-container:has(.kx-pagina-analizar) .kx-fila{padding:.7rem 0;}
 .block-container:has(.kx-pagina-analizar) [data-testid="stExpander"]{margin-top:.6rem;}
-.kx-h1-analizar{font-size:clamp(1.8rem,3.2vw,2.5rem);margin:.4rem 0 0;}
+.kx-h1-analizar{margin:.6rem 0 .4rem;}
 .kx-origen{margin:0;}
 
 /* modelo (Funcionamiento): cuadros proporcionados y con aire */
-.kx-h1-pagina{font-size:clamp(1.9rem,3.4vw,2.6rem);margin:.4rem 0 .2rem;}
+.kx-h1-pagina{margin:.6rem 0 .4rem;}
 .block-container:has(.kx-pagina-modelo) [data-testid="stTabs"] [role="tabpanel"]{padding-top:1rem;}
 .kx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem;margin:0 0 1.4rem;}
 .kx-kpi{background:#fff;border:1.5px solid var(--b1);border-radius:20px;padding:1.3rem 1.5rem;display:flex;flex-direction:column;gap:.35rem;box-shadow:0 10px 30px -24px rgba(89,53,197,.45);}
@@ -237,6 +237,26 @@ p{line-height:1.6;}
 .kx-pie-base{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding:.8rem 2.6rem;background:#2E1A73;color:#CFC2F5;font-size:.8rem;}
 @media (max-width:860px){.kx-pie-franja{grid-template-columns:1fr 1fr;padding:1.8rem 1.4rem;}.kx-pie .marca{grid-column:1/-1;}.kx-pie-base{padding:.8rem 1.4rem;}}
 @media (max-width:520px){.kx-pie-franja{grid-template-columns:1fr;}}
+
+/* adaptador de pantalla: una escala base (--u) y una tipografía de subtítulo que se ajustan al dispositivo */
+:root{--u:1;--serif:'Merriweather',Georgia,'Times New Roman',serif;
+--tit:clamp(1.7rem,1.1rem + 2.2vw,2.9rem);--marca:1.75rem;--caja:50px;}
+.kx-h1-analizar,.kx-h1-pagina,.kx-titulo-lineas h2{font-family:var(--serif)!important;font-weight:700!important;letter-spacing:-.01em!important;
+  line-height:1.3!important;color:#1F2A5C;font-size:var(--tit)!important;text-wrap:balance;}
+.kx-h1-analizar,.kx-h1-pagina{padding:.1rem 0 .3rem;margin-bottom:.7rem!important;}
+.kx-titulo-lineas{margin:3rem 0 1.4rem;}
+.kx-marca-logo{font-size:var(--marca);height:calc(var(--caja) + 6px);}
+.kx-logo-caja{width:var(--caja);height:var(--caja);}
+/* móvil: una columna, escala compacta */
+@media (max-width:640px){:root{--tit:1.45rem;--marca:1.3rem;--caja:40px;}
+ .kx-h1-analizar,.kx-h1-pagina{margin-bottom:.5rem!important;}.kx-titulo-lineas{gap:.8rem;margin:2rem 0 1rem;}.kx-titulo-lineas i{flex-basis:30px;}}
+/* tableta */
+@media (min-width:641px) and (max-width:1024px){:root{--tit:2rem;--marca:1.55rem;--caja:46px;}
+ .block-container{padding-left:1.4rem;padding-right:1.4rem;}}
+/* portátil */
+@media (min-width:1025px) and (max-width:1439px){:root{--tit:2.35rem;--marca:1.7rem;--caja:50px;}}
+/* pantalla grande */
+@media (min-width:1440px){:root{--tit:2.9rem;--marca:1.9rem;--caja:54px;}.block-container{padding-left:3.2rem;padding-right:3.2rem;}}
 
 /* controles de Streamlit */
 .stButton>button,.stDownloadButton>button{min-height:44px;border-radius:14px;font-weight:700;border:1.5px solid var(--b2);color:var(--tinta);background:#fff;}
