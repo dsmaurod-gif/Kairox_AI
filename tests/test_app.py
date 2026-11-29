@@ -30,7 +30,14 @@ def test_carga_sin_excepciones_y_sin_resultado():
     assert at.button(key="paso_off_resultado").disabled  # sin análisis no hay resultado
     assert "Puntaje de riesgo" not in html  # aún no se analizó
     assert at.button(key="analizar").disabled  # sin activo_total hay bloqueos
-    assert "El activo total debe ser mayor que cero" in html
+    # con la pantalla vacía no se muestran avisos ni bloqueos (limpia el orden visual)
+    assert 'class="kx-bloqueo"' not in html and 'class="kx-aviso"' not in html
+    assert "El activo total debe ser mayor que cero" not in html
+    # en cuanto hay una cifra, los bloqueos y avisos aparecen
+    at.number_input(key="in_inventario").set_value(5.0).run()
+    html = _html(at)
+    assert "El activo total debe ser mayor que cero" in html and "Faltan 15 de 16 cifras" in html
+    assert at.button(key="analizar").disabled
 
 
 @pytest.mark.parametrize("caso,etiqueta,ocurrio", [
@@ -43,6 +50,12 @@ def test_ejemplos_un_clic(caso, etiqueta, ocurrio):
     at.button(key=f"ej_{caso}").click().run()
     assert not at.exception
     fila = ejemplos.cargar_ejemplos().iloc[caso - 1]
+    # el clic solo carga los datos preliminares; el análisis se pide con «Analizar empresa»
+    previa = _html(at)
+    assert "Datos preliminares" in previa and "Puntaje de riesgo" not in previa
+    assert at.button(key="paso_off_resultado").disabled
+    at.button(key="analizar").click().run()
+    assert not at.exception
     html = _html(at)
     assert f"{fila['puntaje_referencia']:.2f}" in html and etiqueta in html
     assert f"Lo que ocurrió: {ocurrio}" in html and ejemplos.rotulo(fila["tipo"]) in html
@@ -56,6 +69,7 @@ def test_ejemplos_un_clic(caso, etiqueta, ocurrio):
 def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
     at = _app()
     at.button(key="ej_1").click().run()
+    at.button(key="analizar").click().run()
     assert "Lo que ocurrió" in _html(at)
     at.button(key="paso_off_datos").click().run()
     assert at.number_input(key="in_activo_total").value == pytest.approx(18047.101)
@@ -70,7 +84,6 @@ def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
 def test_bloqueo_desactiva_el_boton():
     at = _app()
     at.button(key="ej_1").click().run()
-    at.button(key="paso_off_datos").click().run()
     assert not at.button(key="analizar").disabled
     at.number_input(key="in_activo_total").set_value(0.0).run()
     assert at.button(key="analizar").disabled
@@ -91,6 +104,7 @@ def test_pasos_datos_y_resultado():
     """1 Datos muestra la carga de cifras; 2 Resultado, el análisis; las cifras se conservan al alternar."""
     at = _app()
     at.button(key="ej_2").click().run()
+    at.button(key="analizar").click().run()
     assert "Puntaje de riesgo" in _html(at) and "Carga los datos de la empresa" not in _html(at)
     at.button(key="paso_off_datos").click().run()
     assert "Carga los datos de la empresa" in _html(at) and "Puntaje de riesgo" not in _html(at)
@@ -130,3 +144,74 @@ def test_pagina_modelo():
 def test_pagina_proyecto_retirada():
     at = _app("Proyecto")  # un estado antiguo vuelve a Inicio
     assert "Documentación del proyecto" not in _html(at) and "Inteligencia Artificial" in _html(at)
+
+
+def test_datos_sin_indicadores_ni_glosario_y_resultado_con_indicadores():
+    at = _app()
+    at.button(key="ej_1").click().run()
+    datos = _html(at)
+    assert "Indicadores calculados" not in datos and "Glosario" not in datos  # retirados de Datos
+    assert "Datos preliminares" in datos  # el ejemplo muestra sus cifras
+    assert at.button(key="analizar").label == "Analizar empresa →"
+    at.button(key="analizar").click().run()
+    resultado = _html(at)
+    assert "Indicadores calculados" in resultado and "Un indicador sin dato (—)" in resultado
+    assert "Ver métricas del modelo" not in [b.label for b in at.button]  # botón retirado de Resultado
+    assert "Ver métricas del modelo →" not in [b.label for b in _app("Inicio").button]  # y de Inicio
+
+
+def test_archivo_muestra_datos_preliminares():
+    at = _app()
+    at.session_state["origen"] = "Archivo (plantilla_empresa.csv)"
+    for clave in CIFRAS_ENTRADA:
+        at.session_state[f"in_{clave}"] = 100.0
+    at.run()
+    assert not at.exception and "Datos preliminares" in _html(at)
+
+
+def test_manual_sin_vista_previa():
+    at = _app()
+    for clave in CIFRAS_ENTRADA:
+        at.number_input(key=f"in_{clave}").set_value(100.0)
+    at.run()
+    assert "Datos preliminares" not in _html(at)
+
+
+def test_variables_con_descripcion_flotante_y_sin_ficha():
+    from kairox.indicadores import INDICADORES, VARIABLES_MODELO
+    at = _app("Modelo")
+    html = _html(at)
+    assert html.count('class="kx-tip"') == len(VARIABLES_MODELO)
+    for v in VARIABLES_MODELO:  # cada globo reutiliza la descripción del glosario
+        assert INDICADORES[v][2] in html
+    assert "Ficha del modelo guardado" not in html
+
+
+def test_ejemplo_elegido_se_pinta_y_solo_uno():
+    at = _app()
+    assert all(at.button(key=f"ej_{n}").proto.type == "secondary" for n in (1, 2, 3))
+    at.button(key="ej_2").click().run()
+    assert [at.button(key=f"ej_{n}").proto.type for n in (1, 2, 3)] == ["secondary", "primary", "secondary"]
+    at.button(key="ej_3").click().run()
+    assert [at.button(key=f"ej_{n}").proto.type for n in (1, 2, 3)] == ["secondary", "secondary", "primary"]
+
+
+def test_al_salir_de_analizar_se_vuelve_a_datos_por_defecto():
+    at = _app()
+    at.button(key="ej_1").click().run()
+    assert "Datos preliminares" in _html(at)
+    at.button(key="nav_off_Inicio").click().run()
+    at.button(key="nav_off_Analizar").click().run()
+    assert not at.exception
+    assert "Datos preliminares" not in _html(at)
+    assert all(at.button(key=f"ej_{n}").proto.type == "secondary" for n in (1, 2, 3))
+    assert at.number_input(key="in_activo_total").value is None
+    assert at.button(key="analizar").disabled
+    # también desde un resultado ya analizado y saliendo a Modelo
+    at.button(key="ej_2").click().run()
+    at.button(key="analizar").click().run()
+    assert "Puntaje de riesgo" in _html(at)
+    at.button(key="nav_off_Modelo").click().run()
+    at.button(key="nav_off_Analizar").click().run()
+    assert "Puntaje de riesgo" not in _html(at) and "Datos preliminares" not in _html(at)
+    assert at.button(key="paso_off_resultado").disabled

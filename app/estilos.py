@@ -100,6 +100,32 @@ p{line-height:1.6;}
 .kx-h1-analizar{margin:.6rem 0 .4rem;}
 .kx-origen{margin:0;}
 
+/* analizar: título y opciones de carga centrados; botón de análisis centrado */
+.block-container:has(.kx-pagina-analizar) .kx-h1-analizar{text-align:center;}
+.block-container:has(.kx-pagina-analizar) [data-testid="stTabs"] [role="tablist"]{justify-content:center;}
+.kx-centro{text-align:center;margin:0;}
+
+/* resultado: las dos tarjetas de cada fila se igualan en altura y quedan alineadas */
+.st-key-res_fila1 [data-testid="stColumn"],.st-key-res_fila2 [data-testid="stColumn"]{display:flex;flex-direction:column;}
+.st-key-res_fila1 [data-testid="stColumn"]>[data-testid="stVerticalBlock"],.st-key-res_fila2 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]{flex:1 1 auto;}
+.st-key-res_fila1 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child,
+.st-key-res_fila2 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child{flex:1 1 auto;display:flex;flex-direction:column;}
+.st-key-res_fila1 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child :is([data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]),
+.st-key-res_fila2 [data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:last-child :is([data-testid="stMarkdown"],[data-testid="stMarkdownContainer"]){flex:1 1 auto;display:flex;flex-direction:column;}
+.st-key-res_fila1 [data-testid="stElementContainer"]:last-child :is(.kx-card,.kx-leer),.st-key-res_fila2 [data-testid="stElementContainer"]:last-child :is(.kx-card,.kx-leer){flex:1 1 auto;box-sizing:border-box;}
+
+.st-key-res_fila1 [data-testid="stMarkdown"]>div,.st-key-res_fila2 [data-testid="stMarkdown"]>div,.st-key-res_fila1 [data-testid="stMarkdownContainer"],.st-key-res_fila2 [data-testid="stMarkdownContainer"]{margin:0!important;}
+.st-key-res_fila1 [data-testid="stMarkdown"]>div,.st-key-res_fila2 [data-testid="stMarkdown"]>div{flex:1 1 auto;flex-direction:column;align-items:stretch;}
+
+/* modelo: descripción flotante de cada variable (reutiliza el texto del glosario) */
+.kx-var .a .kx-tip{position:relative;cursor:help;font-weight:600;font-size:.92rem;color:var(--tinta);border-bottom:1px dotted var(--medio);}
+.kx-var .a .kx-tip-c{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:50;width:max-content;max-width:min(340px,80vw);
+  background:var(--tinta);color:#fff;border-radius:12px;padding:.7rem .9rem;font-size:.8rem;font-weight:500;line-height:1.45;text-align:left;
+  box-shadow:0 14px 30px -12px rgba(33,23,71,.55);}
+.kx-var .a .kx-tip-c b{display:block;color:#fff;font-weight:700;font-size:.85rem;margin-bottom:.15rem;}
+.kx-var .a .kx-tip-c .kx-mono{display:block;color:var(--claro);font-size:.74rem;margin-bottom:.3rem;font-weight:500;}
+.kx-var .a .kx-tip:hover .kx-tip-c,.kx-var .a .kx-tip:focus .kx-tip-c,.kx-var .a .kx-tip:focus-within .kx-tip-c{display:block;}
+
 /* modelo (Funcionamiento): cuadros proporcionados y con aire */
 .kx-h1-pagina{margin:.6rem 0 .4rem;}
 .block-container:has(.kx-pagina-modelo) [data-testid="stTabs"] [role="tabpanel"]{padding-top:1rem;}
@@ -268,7 +294,7 @@ div[data-baseweb="input"],div[data-baseweb="base-input"]{border-radius:12px;}
 div[data-baseweb="input"] input,div[data-baseweb="base-input"] input{min-height:44px;font-family:'JetBrains Mono',monospace;}
 div[data-baseweb="tab-list"],[role="tablist"]{gap:.6rem;border-bottom:none;flex-wrap:wrap;}
 div[data-baseweb="tab-highlight"],div[data-baseweb="tab-border"],.react-aria-SelectionIndicator{display:none!important;}
-[data-testid="stTabs"] [role="tablist"]{box-shadow:none!important;border-bottom:none!important;margin-bottom:.6rem;}
+[data-testid="stTabs"] [role="tablist"]{box-shadow:none!important;border-bottom:none!important;margin-bottom:.6rem;padding-bottom:1.1rem;}
 [role="tab"]{cursor:pointer;display:inline-flex;align-items:center;background:#fff;border:1.5px solid var(--b2);border-radius:999px;min-height:44px;padding:0 1.2rem;}
 [role="tab"] p{font-weight:600;color:var(--tinta);}
 [role="tab"][aria-selected="true"]{background:var(--prim);border-color:var(--prim);}

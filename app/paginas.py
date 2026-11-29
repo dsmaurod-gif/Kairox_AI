@@ -89,7 +89,6 @@ def inicio(ir):
         + nota("triangulo", "Genera falsas alarmas", "Por cada caso de riesgo detectado, el modelo señala unas seis empresas viables como riesgosas.", "kx-t-av")
         + nota("info", "Un puntaje, no una probabilidad", "El número indica riesgo relativo; no equivale a la probabilidad real de que una empresa quiebre.")
         + '</div>')
-    st.button("Ver métricas del modelo →", key="inicio_metricas", on_click=ir, args=("Modelo",))
     pie()
 
 
@@ -139,8 +138,15 @@ def modelo_pagina(imp, umbral):
 
     with t2:
         mayor = float(imp.iloc[0])
+        def nombre(v):
+            """Nombre de la variable con su descripción del glosario como globo al pasar el cursor o enfocar."""
+            etiqueta, formula, descripcion = INDICADORES[v]
+            return (f'<span class="kx-tip" tabindex="0">{html.escape(etiqueta)}<span class="kx-tip-c" role="tooltip">'
+                    f'<b>{html.escape(etiqueta)}</b><span class="kx-mono">{html.escape(formula)}</span>'
+                    f'{html.escape(descripcion)}</span></span>')
+
         barras = "".join(
-            f'<div class="kx-var"><div class="a">{html.escape(INDICADORES[v][0])}<span class="kx-num">{p:.1f} %</span></div>'
+            f'<div class="kx-var"><div class="a">{nombre(v)}<span class="kx-num">{p:.1f} %</span></div>'
             f'<div class="kx-pista"><i style="width:{p / mayor * 100:.0f}%"></i></div></div>' for v, p in imp.items())
         grupos = {"Liquidez": ["liquidez_corriente", "prueba_acida", "capital_trabajo_activos"],
                   "Solvencia": ["endeudamiento", "deuda_lp_activos", "utilidades_retenidas_activos"],
@@ -169,17 +175,6 @@ def modelo_pagina(imp, umbral):
                  ("06", f"Umbral {umbral:.2f}", "Si el puntaje lo alcanza, la empresa se marca como riesgo crítico.")]
         tarjetas = "".join(f'<div><span class="kx-paso-n">{n}</span><b>{t}</b><span class="t">{d}</span></div>'
                            for n, t, d in pasos)
-        ficha = [("Algoritmo", "Random Forest, 300 árboles"), ("Submuestra por árbol", "50 %"),
-                 ("Mínimo por hoja", "20 observaciones"), ("Equilibrio de clases", "SMOTE 1.0, solo al entrenar"),
-                 ("Variables de entrada", "17 (16 razones + tamaño)"), ("Umbral de decisión", f"{umbral:.2f}"),
-                 ("Semilla", "42"), ("Entrenamiento", "62,940 obs. · 7,177 empresas"),
-                 ("Tiempo de clasificación", "mediana 0.068 s · máx. 0.083 s"),
-                 ("Validación cruzada", "F1 0.221 ± 0.035 · recall 0.412"),
-                 ("Datos", "78,682 obs. de 8,971 empresas (1999–2018)")]
-        filas = "".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in ficha)
-        _md(f'<div class="kx-card kx-bloque"><h3>Qué ocurre con una empresa nueva</h3><div class="kx-pasos6">{tarjetas}</div></div>'
-            f'<div class="kx-card"><h3>Ficha del modelo guardado</h3><div class="kx-ficha">{filas}</div>'
-            '<p class="kx-nota" style="margin-top:.8rem">La partición es por empresa: 7,177 para entrenar y 1,794 para la prueba '
-            'final, sin ninguna empresa compartida. El conjunto de prueba se usó una sola vez.</p></div>')
+        _md(f'<div class="kx-card kx-bloque"><h3>Qué ocurre con una empresa nueva</h3><div class="kx-pasos6">{tarjetas}</div></div>')
 
     pie()
