@@ -2,6 +2,10 @@
 
 Sistema predictivo de viabilidad de inversión. A partir de 16 cifras financieras de una empresa (en millones de dólares), calcula 17 indicadores y un modelo Random Forest ya entrenado la clasifica como **inversión viable** (0) o **riesgo crítico** (1).
 
+## Aplicación en línea
+
+https://kairoxai.streamlit.app
+
 Proyecto universitario de la Universidad Privada Antenor Orrego (UPAO), curso *Inteligencia Artificial: Principios y Técnicas*, ciclo 2026-20.
 
 ## Para qué sirve y para qué no
