@@ -70,15 +70,30 @@ def test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo():
     at = _app()
     at.button(key="ej_1").click().run()
     at.button(key="analizar").click().run()
-    assert "Lo que ocurrió" in _html(at)
+    sin_editar = _html(at)
+    assert "Lo que ocurrió" in sin_editar
+    # sin editar, el origen conserva el texto actual (con el desenlace del caso)
+    assert "origen: <b>Empresa de ejemplo (acierto)</b>" in sin_editar
+    assert "Ingreso manual" not in sin_editar and "con cifras modificadas" not in sin_editar
     at.button(key="paso_off_datos").click().run()
     assert at.number_input(key="in_activo_total").value == pytest.approx(18047.101)
+    sin_editar_datos = _html(at)
+    assert "Empresa de ejemplo (acierto) · C_333, 2009" in sin_editar_datos and "modificadas" not in sin_editar_datos
     at.number_input(key="in_activo_total").set_value(18000.0).run()
-    assert not at.exception and "modificadas" in _html(at)
+    editado = _html(at)
+    assert not at.exception and "modificadas" in editado
+    # en Datos: ingreso manual a partir del caso, sin la etiqueta del desenlace
+    assert "Ingreso manual · a partir de C_333, 2009, con cifras modificadas" in editado
+    assert "Empresa de ejemplo (acierto)" not in editado
     at.button(key="paso_off_resultado").click().run()
     html = _html(at)
     assert "Lo que ocurrió: la empresa" not in html and "modificadas" in html
     assert "Puntaje de riesgo" in html  # el resultado se recalcula
+    # en Resultado: misma redacción, sin acierto / falsa alarma / no detectado
+    assert "origen: <b>Ingreso manual</b> · a partir de C_333, 2009, con cifras modificadas" in html
+    assert "Empresa de ejemplo (acierto)" not in html and "(acierto)" not in html
+    assert "(falsa alarma)" not in html and "(caso no detectado)" not in html
+    assert "Las cifras fueron modificadas: el resultado ya no corresponde al caso de ejemplo." in html
 
 
 def test_bloqueo_desactiva_el_boton():

@@ -100,6 +100,16 @@ def ver(vista):
         ESTADO["vista"] = vista
 
 
+def texto_origen_editado():
+    """Origen mostrado cuando se editaron cifras que partieron de un ejemplo.
+
+    «acierto», «falsa alarma» y «caso no detectado» describen el desenlace del caso original y no aplican a
+    cifras modificadas. Solo cambia el texto que se muestra; ESTADO["origen"] no se toca.
+    """
+    caso_base = ESTADO["caso"]
+    return f'a partir de {caso_base["empresa"]}, {caso_base["anio"]}, con cifras modificadas'
+
+
 def vista_previa(detalle):
     """Cuadro de datos preliminares: las 16 cifras cargadas, antes de analizar la empresa."""
     tarjetas = "".join(
@@ -107,7 +117,7 @@ def vista_previa(detalle):
         f'<b class="kx-num">{fmt(cifras[k])}</b></div></div>' for k in CIFRAS_ENTRADA)
     st.markdown(
         f'<div class="kx-panel"><div class="kx-cab-panel"><h3>Datos preliminares</h3>'
-        f'<span class="kx-nota">{esc(detalle)}{" (modificadas)" if editado else ""} · {cargadas} de {len(CIFRAS_ENTRADA)} cifras cargadas · '
+        f'<span class="kx-nota">{esc(detalle)} · {cargadas} de {len(CIFRAS_ENTRADA)} cifras cargadas · '
         f'millones de dólares</span></div><div class="kx-grid">{tarjetas}</div></div>', unsafe_allow_html=True)
 
 
@@ -185,7 +195,10 @@ if vista == "datos":
                        key=f"ej_{i + 1}", on_click=cargar_ejemplo, args=(i,), use_container_width=True,
                        type="primary" if elegido else "secondary")
         if ESTADO["origen"].startswith("Empresa de ejemplo") and ESTADO["caso"] is not None:
-            vista_previa(f'{ESTADO["origen"]} · {ESTADO["caso"]["empresa"]}, {ESTADO["caso"]["anio"]}')
+            if editado:
+                vista_previa(f'Ingreso manual · {texto_origen_editado()}')
+            else:
+                vista_previa(f'{ESTADO["origen"]} · {ESTADO["caso"]["empresa"]}, {ESTADO["caso"]["anio"]}')
 
     with tab_arch:
         st.caption("CSV con las 16 cifras de la empresa, en millones de dólares (solo se usa la primera fila).")
@@ -234,8 +247,12 @@ if vista == "datos":
 
 # ----------------------------------------------------------------------------- paso 2: resultado
 if vista == "resultado":
-    st.markdown(f'<p class="kx-nota kx-origen">Empresa analizada · origen: <b>{esc(ESTADO["origen"])}</b>'
-                f'{" (cifras modificadas)" if editado else ""}</p>', unsafe_allow_html=True)
+    if editado and ESTADO["caso"] is not None:
+        st.markdown(f'<p class="kx-nota kx-origen">Empresa analizada · origen: <b>Ingreso manual</b> · '
+                    f'{esc(texto_origen_editado())}</p>', unsafe_allow_html=True)
+    else:
+        st.markdown(f'<p class="kx-nota kx-origen">Empresa analizada · origen: <b>{esc(ESTADO["origen"])}</b>'
+                    f'{" (cifras modificadas)" if editado else ""}</p>', unsafe_allow_html=True)
     pipeline, metadatos, parametros = modelo_cargado()
     t0 = time.perf_counter()
     expl = explicar(variables, pipeline, metadatos, parametros)  # incluye el puntaje de la empresa

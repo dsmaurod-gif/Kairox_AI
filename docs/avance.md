@@ -193,3 +193,9 @@ limpiar_cuaderno.py sobre el cuaderno real: 0 hallazgos antes y después; RESULT
 **No verificado:** no se probó en un celular real ni en Safari/iOS (zoom de campos, barra inferior con `safe-area-inset-bottom`); tampoco se compararon píxel a píxel los PNG de la maqueta.
 
 **Diferencias frente a los PNG:** en 390 px el título «Carga los datos de la empresa» se parte en dos líneas (la maqueta lo muestra en una) porque se usa la tipografía Merriweather real.
+
+## Origen de cifras editadas (2026-11-29)
+
+- Si el usuario carga un ejemplo y luego edita cifras, el texto mostrado ya no conserva la etiqueta del desenlace original («acierto», «falsa alarma», «caso no detectado»), que no aplica a cifras modificadas. Resultado y «Datos preliminares» muestran ahora «Ingreso manual · a partir de C_333, 2009, con cifras modificadas» (empresa y año del caso).
+- Solo cambian las cadenas mostradas: `ESTADO["origen"]` no se modifica (las comprobaciones `startswith("Empresa de ejemplo")` y `startswith("Archivo")` siguen igual); sin editar, el texto es el de antes; con archivo CSV no hay cambios. Se conservan la nota «Las cifras fueron modificadas…» y la ocultación de «Lo que ocurrió».
+- Prueba ampliada: `test_campos_manuales_parten_del_ejemplo_y_editar_oculta_rotulo`. `pytest -q -rs` (con `datos_locales/`): 81 passed, 0 omitidas.
